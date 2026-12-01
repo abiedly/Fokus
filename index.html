@@ -377,6 +377,34 @@ textarea.inp{min-height:90px;resize:vertical}
 .side .sh{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--sub);text-transform:uppercase;margin:16px 14px 4px}
 .side nav button .sdot{width:10px;height:10px;border-radius:4px;flex:0 0 10px}
 
+/* perjalanan khot */
+.gaya.g0{opacity:.78}
+.gaya.g2{background:color-mix(in srgb,var(--rc) 14%,var(--card));border-color:color-mix(in srgb,var(--rc) 30%,var(--line))}
+.gaya.g3{background:var(--rc);color:#fff;border-color:transparent}
+.gaya.g3 .ar{color:#fff}.gaya.g3 p{color:rgba(255,255,255,.88)}.gaya.g3 .st{background:rgba(255,255,255,.22);color:#fff}
+.gsteps{display:flex;gap:3px}
+.gsteps i{flex:1;height:4px;border-radius:9px;background:var(--line)}
+.gsteps i.on{background:var(--rc)}
+.gaya.g3 .gsteps i{background:rgba(255,255,255,.3)}.gaya.g3 .gsteps i.on{background:#fff}
+.dev{display:flex;flex-direction:column;gap:2px;font-size:12.5px;background:color-mix(in srgb,var(--rc) 10%,transparent);border-radius:12px;padding:8px 10px}
+.gaya.g3 .dev{background:rgba(255,255,255,.16)}
+.dev span{font-weight:700;font-size:11.5px;letter-spacing:.3px;opacity:.85}
+.dev small{opacity:.8}
+.trk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.trk div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.trk b{display:block;font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--rc)}
+.trk span{font-size:11.5px;color:var(--sub);line-height:1.25;display:block;margin-top:2px}
+.sub-h{font-size:13px;font-weight:700;color:var(--sub);margin:16px 2px 8px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:5px}
+.kcard .kic{font-size:20px}
+.kcard b{font-size:14.5px;line-height:1.25}
+.kcard small{color:var(--sub);font-size:12px}
+.kcard .klink{font-size:11.5px;color:var(--sub)}
+.ringbtn{display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit}
+.ringbtn small{font-size:10.5px;font-weight:700;opacity:.85;max-width:96px;text-align:center;line-height:1.2}
+@media (min-width:1000px){.kgrid{grid-template-columns:repeat(3,1fr)}.trk{grid-template-columns:repeat(6,1fr)}}
+
 /* lomba */
 .lcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px}
 .lhead{display:flex;gap:12px;align-items:center;text-align:left;width:100%}
@@ -706,7 +734,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v4</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v5</p>
 </div>
 
 <!-- Layar fokus -->
@@ -974,10 +1002,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   function topN(n) { return openTasks().map(function (t) { return { t: t, s: score(t).s }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n).map(function (x) { return x.t; }); }
 
   /* ================= komponen ================= */
-  function ring(pct, color, size, stroke) {
+  function ring(pct, color, size, stroke, label) {
     size = size || 74; stroke = stroke || 8; var r = (size - stroke) / 2, c = 2 * Math.PI * r;
     return '<div class="ring" style="width:' + size + 'px;height:' + size + 'px"><svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="' + stroke + '"/>' +
-      '<circle class="arc" data-off="' + (c * (1 - pct / 100)).toFixed(1) + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '"/></svg><b>' + pct + '%</b></div>';
+      '<circle class="arc" data-off="' + (c * (1 - pct / 100)).toFixed(1) + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '"/></svg><b' + (label && label.length > 4 ? ' style="font-size:13px"' : '') + '>' + (label || pct + '%') + '</b></div>';
   }
   function animateRings(root) {
     requestAnimationFrame(function () { requestAnimationFrame(function () {
@@ -1159,10 +1187,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       html += '<div class="plist">' + (list.length ? list.map(function (p, i) {
         var all = state.Tugas.filter(function (x) { return x.proyekId === p.id; }), dn = all.filter(function (x) { return x.status === 'done'; }).length, pct = all.length ? Math.round(dn / all.length * 100) : 0;
         var rk = ROOM_ORDER.filter(function (k) { var rp = roomProj(k); return rp && rp.id === p.id; })[0];
-        if (rk) pct = roomStats(rk).pct;
+        var rkl = null; if (rk) { var rks = roomStats(rk); pct = rks.pct; rkl = rks.label; }
         var mins = lastN(7).reduce(function (a, d) { return a + minutesOn(d, p.id); }, 0);
         return '<div class="card stg" style="--i:' + (7 + i) + ';margin-bottom:12px"><button class="pcard press" data-proj="' + esc(p.id) + '"><div class="info"><div class="nm">' + esc(p.nama) + '</div><div class="sub2">' + esc(p.catatan || ('Prioritas ' + (p.prioritas || 3))) + '</div>' +
-          '<div class="row"><span>' + I.cal + (p.deadline ? fmtDL(p.deadline) : 'Tanpa target') + '</span><span>' + I.list + dn + '/' + all.length + ' tugas</span><span>' + I.clock + fmtMin(mins) + '</span></div></div>' + ring(pct, p.warna, 76, 8) + '</button></div>';
+          '<div class="row"><span>' + I.cal + (p.deadline ? fmtDL(p.deadline) : 'Tanpa target') + '</span><span>' + I.list + dn + '/' + all.length + ' tugas</span><span>' + I.clock + fmtMin(mins) + '</span></div></div>' + ring(pct, p.warna, 76, 8, rkl) + '</button></div>';
       }).join('') : '<div class="card empty">Belum ada proyek di sini.</div>') + '</div>' +
         '<button class="btn press stg" style="--i:12" data-act="addproj">' + I.plus + 'Proyek baru</button>';
     } else {
@@ -1272,7 +1300,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   }
   var roomId = ls('fk_room') || 'khot';
   var SCHEMA = {
-    gaya: { label: 'jenis khot', f: [['judul', 'text', 'Nama gaya'], ['kategori', 'text', 'Nama Arab', 'contoh: رقعة'], ['status', 'chips', 'Status', ['Belum mulai', 'Belajar', 'Mahir', 'Dikuasai']], ['progres', 'range', 'Progres penguasaan'], ['catatan', 'textarea', 'Sampai mana pelajarannya?', 'Contoh: huruf tunggal selesai, sedang latihan sambungan ba-ta-tsa'], ['link', 'url', 'Link referensi / kurrasah (opsional)']] },
+    gaya: { label: 'jenis khot', f: [['judul', 'text', 'Nama khot'], ['kategori', 'text', 'Nama Arab', 'contoh: رقعة'], ['status', 'chips', 'Tahap perjalanan', ['Belum mulai', 'Belajar', 'Khatam kurikulum', 'Berijazah']], ['progres', 'range', 'Progres kurikulum (diisi saat masih Belajar)'], ['catatan', 'textarea', 'Sampai mana / catatan perjalanan', 'Contoh: buku 2 hal. 18 · atau: ijazah digabung dengan Diwany Jaly'], ['tanggal', 'date', 'Tanggal khatam / ijazah (opsional)'], ['link', 'url', 'Link kurikulum / referensi (opsional)']] },
+    latihan: { label: 'catatan latihan', f: [['tanggal', 'date', 'Tanggal'], ['kategori', 'gayachips', 'Yang dilatih'], ['progres', 'num', 'Lama latihan (menit)'], ['catatan', 'textarea', 'Jurnal latihan', 'Apa yang dilatih, apa yang diperbaiki, masukan ustadz…']] },
+    karya: { label: 'karya', f: [['judul', 'text', 'Judul / teks karya', 'Contoh: Basmalah, Ayat Kursi'], ['kategori', 'gayachips', 'Khot'], ['tanggal', 'date', 'Tanggal selesai'], ['status', 'chips', 'Untuk', ['Latihan', 'Lomba', 'Pesanan', 'Hadiah', 'Pribadi']], ['file', 'file', 'Foto karya (opsional)'], ['link', 'url', 'Link foto / postingan (opsional)'], ['catatan', 'textarea', 'Catatan']] },
+    target: { label: 'target bulanan', f: [['progres', 'num', 'Target hari aktif per bulan (latihan / kerja)']] },
     lomba: { label: 'lomba', f: [['judul', 'text', 'Nama lomba'], ['tanggal', 'date', 'Batas kirim / tanggal lomba'], ['kategori', 'gayachips', 'Gaya yang dilombakan'], ['status', 'chips', 'Proses pengerjaan', ['Daftar', 'Sketching', 'Tashih', 'Tanfidz', 'Tartish', 'Terkirim', 'Pengumuman']], ['link', 'url', 'Link web lomba'], ['file', 'file', 'File lampiran (panduan, formulir, karya — PDF/Word/gambar)'], ['catatan', 'textarea', 'Catatan', 'Teks/ayat yang ditulis, ukuran kertas, hadiah, hasil pengumuman, dll.']] },
     bab: { label: 'bab', f: [['kategori', 'text', 'Label', 'BAB I'], ['judul', 'text', 'Judul bab'], ['status', 'chips', 'Status', ['Belum mulai', 'Draf', 'Bimbingan', 'Revisi', 'ACC']], ['progres', 'range', 'Progres'], ['catatan', 'textarea', 'Sampai mana? Apa yang masih kurang?', 'Contoh: subbab 2.1–2.3 selesai, 2.4 riyadhah al-nafs belum'], ['link', 'url', 'Link file bab (Google Docs/Drive)'], ['file', 'file', 'Atau unggah file bab']] },
     tahap: { label: 'tahapan', f: [['judul', 'text', 'Tahapan'], ['tanggal', 'date', 'Tanggal / target'], ['status', 'chips', 'Status', ['Belum', 'Sedang', 'Selesai']], ['catatan', 'textarea', 'Catatan']] },
@@ -1292,7 +1323,30 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     edit: [['skill', 'ed-keyframe', 'Keyframe & easing (graph editor)', ''], ['skill', 'ed-teks', 'Animasi teks & tipografi kinetik', ''], ['skill', 'ed-shape', 'Masking & shape layer', ''], ['skill', 'ed-track', 'Motion tracking', ''], ['skill', 'ed-color', 'Color grading', ''], ['skill', 'ed-sound', 'Sound design & sinkron musik', ''], ['skill', 'ed-transisi', 'Transisi & speed ramp', ''], ['skill', 'ed-expr', 'Expressions dasar', ''],
       ['alat', 'ed-ae', 'After Effects', ''], ['alat', 'ed-pr', 'Premiere Pro', ''], ['alat', 'ed-dv', 'DaVinci Resolve', ''], ['alat', 'ed-cc', 'CapCut', '']]
   };
-  var FIRST_STATUS = { gaya: 'Belum mulai', bab: 'Belum mulai', tahap: 'Belum', skill: 'Belajar', alat: 'Belajar' };
+  var FIRST_STATUS = { gaya: 'Belum mulai', bab: 'Belum mulai', tahap: 'Belum', skill: 'Belajar', alat: 'Belajar', karya: 'Latihan' };
+  var GSTAGE = ['Belum mulai', 'Belajar', 'Khatam kurikulum', 'Berijazah'];
+  function gayaIdx(s) { var i = GSTAGE.indexOf(s); if (i >= 0) return i; return ({ 'Mahir': 2, 'Dikuasai': 2, 'Khatam': 2 })[s] || 0; }
+  function monthDays() { var d = new Date(), out = [], m = d.getMonth(); for (var x = new Date(d.getFullYear(), m, 1); x.getMonth() === m && x <= d; x = addDays(x, 1)) out.push(dstr(x)); return out; }
+  function targetOf(r) { var t = (state.Item || []).find(function (x) { return x.id === 'target-' + r; }); return Math.max(1, num(t && t.progres, 20)); }
+  function roomLat(r) { return items(r, 'latihan'); }
+  function activeDays(r) {
+    var p = roomProj(r), pid = p && p.id, md = monthDays(), set = {};
+    state.Log.forEach(function (l) { if (l.proyekId === pid && md.indexOf(l.tanggal) >= 0 && num(l.menit, 0) > 0) set[l.tanggal] = 1; });
+    roomLat(r).forEach(function (x) { if (md.indexOf(x.tanggal) >= 0) set[x.tanggal] = 1; });
+    return Object.keys(set).length;
+  }
+  function roomMinutes(r, days) {
+    var p = roomProj(r), pid = p && p.id, m = 0;
+    state.Log.forEach(function (l) { if (l.proyekId === pid && (!days || days.indexOf(l.tanggal) >= 0)) m += num(l.menit, 0); });
+    roomLat(r).forEach(function (x) { if (!/^lt-/.test(x.id) && (!days || days.indexOf(x.tanggal) >= 0)) m += num(x.progres, 0); });
+    return m;
+  }
+  function gayaTrack(g) {
+    var lat = roomLat('khot').filter(function (x) { return x.kategori === g.judul; }), kr = items('khot', 'karya').filter(function (x) { return x.kategori === g.judul; });
+    var last = lat.map(function (x) { return x.tanggal; }).filter(Boolean).sort().pop();
+    return { min: lat.reduce(function (a, x) { return a + num(x.progres, 0); }, 0), last: last, karya: kr.length };
+  }
+  function sinceTxt(ds) { var n = daysLeft(ds); if (n === null) return 'belum pernah dicatat'; n = -n; return n <= 0 ? 'hari ini' : n === 1 ? 'kemarin' : n + ' hari lalu'; }
 
   function upsertMany(sheet, rows) {
     rows.forEach(function (row) {
@@ -1329,25 +1383,24 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   function weekMin(pid) { return pid ? lastN(7).reduce(function (a, d) { return a + minutesOn(d, pid); }, 0) : 0; }
   function roomStats(r) {
     var p = roomProj(r), pid = p && p.id, open = state.Tugas.filter(function (t) { return t.proyekId === pid && t.status !== 'done'; }).length;
+    var ad = activeDays(r), tg = targetOf(r), cons = { pct: Math.min(100, Math.round(ad / tg * 100)), label: ad + '/' + tg, cap: 'hari aktif bulan ini' };
     if (r === 'khot') {
-      var g = items(r, 'gaya'), lb = items(r, 'lomba').filter(function (x) { var d = daysLeft(x.tanggal); return d === null || d >= 0; }).filter(function (x) { return lombaIdx(x.status) < 6; });
-      var nextL = lb.filter(function (x) { return x.tanggal; }).sort(function (a, b) { return a.tanggal.localeCompare(b.tanggal); })[0];
-      return { pct: avg(g), stats: [[g.filter(function (x) { return x.status === 'Dikuasai'; }).length + '/' + g.length, 'gaya dikuasai'], [nextL ? fmtDL(nextL.tanggal) : lb.length + ' lomba', nextL ? 'lomba terdekat' : 'mendatang'], [fmtMin(weekMin(pid)), 'latihan 7 hari']] };
+      var g = items(r, 'gaya'), kh = g.filter(function (x) { return gayaIdx(x.status) >= 2; }).length, ij = g.filter(function (x) { return gayaIdx(x.status) === 3; }).length;
+      return Object.assign(cons, { mini: ad + '/' + tg, stats: [[kh + ' khatam', (ij ? ij + ' berijazah · ' : '') + 'dari ' + g.length + ' khot'], [String(items(r, 'karya').length), 'karya selesai'], [fmtMin(roomMinutes(r, monthDays())), 'latihan bulan ini']] });
     }
     if (r === 'tesis') {
       var b = items(r, 'bab'), sid = items(r, 'tahap').find(function (x) { return /sidang/i.test(x.judul); });
-      return { pct: avg(b), stats: [[b.filter(function (x) { return x.status === 'ACC'; }).length + '/' + b.length, 'bab ACC'], [sid && sid.tanggal ? fmtDL(sid.tanggal) : 'Belum diatur', 'menuju sidang'], [fmtMin(weekMin(pid)), 'fokus 7 hari']] };
+      return { pct: avg(b), label: avg(b) + '%', cap: 'progres bab', mini: avg(b) + '%', stats: [[b.filter(function (x) { return x.status === 'ACC'; }).length + '/' + b.length, 'bab ACC'], [sid && sid.tanggal ? fmtDL(sid.tanggal) : 'Belum diatur', 'menuju sidang'], [ad + '/' + tg + ' hari', 'aktif bulan ini']] };
     }
     if (r === 'abdi') {
       var v = items(r, 'video'), run = v.filter(function (x) { return x.status !== 'Tayang'; });
-      var pct = v.length ? Math.round(v.reduce(function (a, x) { var st = SCHEMA.video.f[2][3]; return a + (Math.max(0, st.indexOf(x.status)) / (st.length - 1)) * 100; }, 0) / v.length) : 0;
-      return { pct: pct, stats: [[String(open), 'tugas terbuka'], [String(run.length), 'video berjalan'], [fmtMin(weekMin(pid)), 'fokus 7 hari']] };
+      return Object.assign(cons, { mini: ad + '/' + tg, stats: [[String(open), 'tugas terbuka'], [String(run.length), 'video berjalan'], [fmtMin(roomMinutes(r, monthDays())), 'kerja bulan ini']] });
     }
     var sk = items(r, 'skill'), mt = items(r, 'materi');
-    return { pct: avg(sk), stats: [[sk.filter(function (x) { return x.status === 'Mahir'; }).length + '/' + sk.length, 'skill mahir'], [mt.filter(function (x) { return x.status === 'Selesai'; }).length + '/' + mt.length, 'materi selesai'], [fmtMin(weekMin(pid)), 'latihan 7 hari']] };
+    return Object.assign(cons, { mini: ad + '/' + tg, stats: [[sk.filter(function (x) { return x.status === 'Mahir'; }).length + '/' + sk.length, 'skill mahir'], [mt.filter(function (x) { return x.status === 'Selesai'; }).length + '/' + mt.length, 'materi selesai'], [fmtMin(roomMinutes(r, monthDays())), 'latihan bulan ini']] });
   }
   function stCls(s) {
-    if (/^(ACC|Dikuasai|Selesai|Tayang|Terkirim|Sudah punya|Mahir|Menang|Beres|Lancar|Sering)/.test(s || '')) return 'g';
+    if (/^(ACC|Dikuasai|Selesai|Tayang|Terkirim|Sudah punya|Mahir|Menang|Beres|Lancar|Sering|Khatam|Berijazah)/.test(s || '')) return 'g';
     if (/^(Revisi|Ingin|Bimbingan|Mengerjakan|Sedang|Editing)/.test(s || '')) return 'o';
     if (/^(Belum|Rencana|Ide|Kadang)/.test(s || '') || !s) return '';
     return 'c';
@@ -1367,8 +1420,18 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var d = 'data-item="' + esc(it.id) + '"', st = 'style="--i:' + i + '"';
     switch (it.jenis) {
       case 'gaya':
-        return '<button class="gaya stg press' + (it.status === 'Dikuasai' ? ' full' : '') + '" ' + st + ' ' + d + '><div class="ar" lang="ar" dir="rtl">' + esc(it.kategori) + '</div><div class="nm">' + esc(it.judul) + '</div>' + stBadge(it.status) +
-          '<div class="pc"><span>Progres</span><span>' + num(it.progres, 0) + '%</span></div>' + bar(it.progres) + (it.catatan ? '<p>' + esc(it.catatan) + '</p>' : '<p>Ketuk untuk mencatat sampai mana pelajarannya</p>') + '</button>';
+        var gi = gayaIdx(it.status), tr = gayaTrack(it);
+        var body = gi === 1 ? '<div class="pc"><span>Kurikulum</span><span>' + num(it.progres, 0) + '%</span></div>' + bar(it.progres)
+          : gi >= 2 ? '<div class="dev"><span>🌱 Pengembangan</span><b>' + (tr.min ? fmtMin(tr.min) : '0 mnt') + ' latihan · ' + tr.karya + ' karya</b><small>Terakhir latihan: ' + sinceTxt(tr.last) + '</small></div>'
+          : '';
+        return '<button class="gaya stg press g' + gi + '" ' + st + ' ' + d + '><div class="ar" lang="ar" dir="rtl">' + esc(it.kategori) + '</div><div class="nm">' + esc(it.judul) + (gi === 3 ? ' 🎓' : '') + '</div>' +
+          '<div class="gsteps">' + GSTAGE.map(function (_, j) { return '<i class="' + (j <= gi ? 'on' : '') + '"></i>'; }).join('') + '</div>' + stBadge(GSTAGE[gi]) + body +
+          (it.catatan ? '<p>' + esc(it.catatan) + '</p>' : gi === 0 ? '' : '<p>Ketuk untuk menambah catatan</p>') + '</button>';
+      case 'latihan':
+        return '<button class="irow stg press" ' + st + ' ' + d + '><span class="lbl">' + (it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) : '—') + '</span><div class="b"><div class="nm"><span>' + esc(it.kategori || 'Latihan') + '</span><span class="st c">' + fmtMin(num(it.progres, 0)) + '</span></div>' + (it.catatan ? '<p style="white-space:pre-line">' + esc(it.catatan) + '</p>' : '') + '</div></button>';
+      case 'karya':
+        var kf = it.file ? it.file.split('|').pop() : it.link;
+        return '<button class="kcard stg press" ' + st + ' ' + d + '><span class="kic">🖋</span><b>' + esc(it.judul) + '</b><small>' + esc([it.kategori, it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) + ' ' + parseD(it.tanggal).getFullYear() : ''].filter(Boolean).join(' · ')) + '</small>' + (it.status ? stBadge(it.status) : '') + (kf ? '<span class="klink">📷 ada foto</span>' : '') + '</button>';
       case 'lomba':
         var li = lombaIdx(it.status), dl = daysLeft(it.tanggal), fl = it.file ? it.file.split('|') : null;
         return '<div class="lcard stg" ' + st + '><button class="lhead" ' + d + '><span class="lbl">' + (it.tanggal ? parseD(it.tanggal).getDate() + '<small>' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) + '</small>' : '—') + '</span><span class="b"><span class="nm">' + esc(it.judul) + '</span>' +
@@ -1416,14 +1479,23 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var html = '<div class="topbar stg" style="--i:0"><h1 class="title">Ruang Fokus</h1>' + settingsBtn() + '</div>' +
       '<div class="pills roompills stg" style="--i:1;margin-bottom:14px">' + ROOM_ORDER.map(function (k) { return '<button class="pill soft press' + (k === r ? ' on' : '') + '" data-room="' + k + '"><span class="dot" style="background:' + ROOMS[k].warna + '"></span>' + ROOMS[k].nama + '</button>'; }).join('') + '</div>' +
       '<div class="roomhead stg" style="--i:2;background:' + R.warna + ';color:' + fg + '">' + deco(r) + '<div class="hd"><div><div class="k">Ruang fokus</div><h2>' + R.nama + '</h2><div class="sb">' + esc(R.sub) + '</div></div>' +
-      ring(rs.pct, fg, 86, 9).replace('stroke="var(--line)"', 'stroke="rgba(255,255,255,.25)"') + '</div>' +
+      '<button class="ringbtn" data-settarget="' + r + '" aria-label="Atur target">' + ring(rs.pct, fg, 86, 9, rs.label).replace('stroke="var(--line)"', 'stroke="rgba(255,255,255,.25)"') + '<small>' + esc(rs.cap) + (r !== 'tesis' ? ' ✎' : '') + '</small></button></div>' +
       '<div class="rs">' + rs.stats.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join('') + '</div></div>' +
       '<div class="rbtns stg" style="--i:3"><button class="btn primary press" data-roomgo="' + r + '">' + I.play + 'Kerjakan 1 tugas</button><button class="btn press" data-roomadd="' + r + '">' + I.plus + 'Tugas</button></div>';
     var main = '', side = '', full = '', i = 4;
     if (r === 'khot') {
       var g = items(r, 'gaya'), lb = items(r, 'lomba').sort(function (a, b) { return (a.tanggal || '9').localeCompare(b.tanggal || '9'); });
-      main += secHead('Jenis khot yang dipelajari', 'gaya', i++) + '<div class="ggrid">' + g.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>';
+      main += secHead('Perjalanan khot', 'gaya', i++) + '<div class="ggrid">' + g.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>';
       i += g.length;
+      var allLat = roomLat(r), kr = items(r, 'karya').sort(function (a, c) { return (c.tanggal || '').localeCompare(a.tanggal || ''); }), lbAll = items(r, 'lomba');
+      var totMin = roomMinutes(r), latDays = {}; allLat.forEach(function (x) { if (x.tanggal) latDays[x.tanggal] = 1; });
+      main += '<div class="sec stg" style="--i:' + (i++) + '"><h3>Jejak pengembangan</h3><span style="display:flex;gap:6px"><button class="addlink press" data-additem="latihan">' + I.plus + 'Latihan</button><button class="addlink press" data-additem="karya">' + I.plus + 'Karya</button></span></div>' +
+        '<div class="trk stg" style="--i:' + (i++) + '">' +
+        [[fmtMin(totMin), 'total latihan tercatat'], [activeDays(r) + '/' + targetOf(r), 'hari latihan bulan ini'], [String(kr.length), 'karya selesai'], [String(lbAll.length), 'lomba diikuti'], [String(lbAll.filter(function (x) { return lombaIdx(x.status) >= 5; }).length), 'karya lomba terkirim'], [String(Object.keys(latDays).length), 'hari latihan dicatat']]
+          .map(function (q) { return '<div><b>' + esc(q[0]) + '</b><span>' + esc(q[1]) + '</span></div>'; }).join('') + '</div>' +
+        (kr.length ? '<div class="sub-h">Karya terbaru</div><div class="kgrid">' + kr.slice(0, 6).map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>' : '') +
+        '<div class="sub-h">Catatan latihan terakhir</div>' + (allLat.length ? '<div class="ilist">' + allLat.sort(function (a, c) { return (c.tanggal || '').localeCompare(a.tanggal || ''); }).slice(0, 5).map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>' : hintBox('Belum ada catatan latihan. Setiap selesai timer fokus di ruang ini, aplikasi akan menawarkan untuk mencatatnya. Bisa juga lewat tombol "+ Latihan".', i));
+      i += 6;
       var lHint = hintBox('Belum ada lomba. Tambahkan nama lomba, link web, file lampiran, lalu ikuti prosesnya: Sketching → Tashih → Tanfidz → Tartish.', i);
       main += '<div class="mob-only">' + secHead('Perlombaan', 'lomba', i++) + (lb.length ? '<div class="ilist">' + lb.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>' : lHint) + '</div>';
       full += '<div class="desk-only" style="display:none;flex-direction:column">' + secHead('Perlombaan', 'lomba', i++) + (lb.length ? lombaTable(lb) : lHint) + '</div>';
@@ -1445,6 +1517,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       main += secHead('Progres belajar', 'materi', i++) + '<div class="ilist">' + (mt.length ? mt.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Tambahkan kursus atau tutorial yang sedang kamu ikuti, lengkap dengan link-nya.', i)) + '</div>';
       side += secHead('Software', 'alat', i++) + '<div class="atgrid">' + al.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>';
       side += secHead('Penunjang performa', 'gear', i++) + '<div class="ilist">' + (gr.length ? gr.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Contoh: SSD eksternal, plugin, preset LUT, template, musik & SFX, font.', i)) + '</div>';
+      var el2 = roomLat(r).sort(function (a, c) { return (c.tanggal || '').localeCompare(a.tanggal || ''); });
+      side += secHead('Jurnal latihan', 'latihan', i++) + '<div class="ilist">' + (el2.length ? el2.slice(0, 5).map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Catat latihan editing di sini, atau otomatis setelah timer fokus di ruang ini selesai.', i)) + '</div>';
     }
     var tasks = state.Tugas.filter(function (t) { return t.proyekId === pid && t.status !== 'done'; }).sort(function (a, c) { return score(c).s - score(a).s; });
     side += '<div class="sec stg" style="--i:' + (i++) + '"><h3>Tugas ' + R.nama + '</h3><button class="addlink press" data-roomadd="' + r + '">' + I.plus + 'Tugas</button></div>' +
@@ -1467,30 +1541,32 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   }
   function miniRooms(i0) {
     return '<div class="minirooms">' + ROOM_ORDER.map(function (r, k) {
-      var R = ROOMS[r], fg = onColor(R.warna), pc = roomStats(r).pct;
-      return '<button class="mroom press stg" style="--i:' + (i0 + k) + ';background:' + R.warna + ';color:' + fg + '" data-go="room" data-room="' + r + '"><span><b>' + R.nama + '</b><span>' + esc(R.sub.split(' · ')[0]) + '</span></span><span class="pc">' + pc + '%</span></button>';
+      var R = ROOMS[r], fg = onColor(R.warna), rs = roomStats(r);
+      return '<button class="mroom press stg" style="--i:' + (i0 + k) + ';background:' + R.warna + ';color:' + fg + '" data-go="room" data-room="' + r + '"><span><b>' + R.nama + '</b><span>' + esc(rs.cap) + '</span></span><span class="pc">' + esc(rs.mini) + '</span></button>';
     }).join('') + '</div>';
   }
 
   /* ---- editor item ---- */
   var editingItem = null, itemCtx = null;
-  function openItem(id, jenis, ruang) {
+  function openItem(id, jenis, ruang, preset) {
     var it = id ? (state.Item || []).find(function (x) { return x.id === id; }) : null;
     jenis = it ? it.jenis : jenis; ruang = it ? it.ruang : ruang;
     var S = SCHEMA[jenis]; if (!S) return;
     editingItem = it; itemCtx = { jenis: jenis, ruang: ruang };
-    $('itHead').textContent = (it ? 'Ubah ' : 'Tambah ') + S.label;
-    var v = it || { status: FIRST_STATUS[jenis] || '', progres: '0' };
+    $('itHead').textContent = jenis === 'target' ? 'Target ' + ROOMS[ruang].nama : (it ? 'Ubah ' : (jenis === 'latihan' ? 'Catat ' : 'Tambah ')) + S.label;
+    var v = it || Object.assign({ status: FIRST_STATUS[jenis] || '', progres: jenis === 'target' ? '20' : jenis === 'latihan' ? '30' : '0', tanggal: (jenis === 'latihan' || jenis === 'karya') ? today() : '' }, preset || {});
+    itemCtx.preset = preset || null;
     $('itBody').innerHTML = S.f.map(function (f) {
       var k = f[0], t = f[1], val = v[k] == null ? '' : v[k], id2 = 'it_' + k;
       var lab = '<label class="f" for="' + id2 + '">' + f[2] + '</label>';
       if (t === 'text') return lab + '<input id="' + id2 + '" class="inp" value="' + esc(val) + '" placeholder="' + esc(f[3] || '') + '"' + (k === 'kategori' && jenis === 'gaya' ? ' dir="auto" style="font-family:Amiri,serif;font-size:22px"' : '') + '>';
       if (t === 'url') return lab + '<input id="' + id2 + '" class="inp" type="url" inputmode="url" value="' + esc(val) + '" placeholder="https://…">';
       if (t === 'date') return lab + '<input id="' + id2 + '" class="inp" type="date" value="' + esc(val) + '">';
+      if (t === 'num') return lab + '<input id="' + id2 + '" class="inp" type="number" inputmode="numeric" min="0" max="600" value="' + esc(val) + '">';
       if (t === 'textarea') return lab + '<textarea id="' + id2 + '" class="inp" placeholder="' + esc(f[3] || '') + '">' + esc(val) + '</textarea>';
       if (t === 'range') return lab + '<div class="rangebox"><input id="' + id2 + '" type="range" min="0" max="100" step="5" value="' + num(val, 0) + '"><b id="' + id2 + '_o">' + num(val, 0) + '%</b></div>';
       if (t === 'chips' || t === 'gayachips') {
-        var opts = t === 'chips' ? f[3] : items('khot', 'gaya').map(function (g) { return g.judul; }).concat(['Lainnya']);
+        var opts = t === 'chips' ? f[3] : (ruang === 'edit' ? items('edit', 'skill').concat(items('edit', 'alat')) : items('khot', 'gaya')).map(function (g) { return g.judul; }).concat(['Lainnya']);
         return lab + '<div class="chips" id="' + id2 + '" data-single="1">' + opts.map(function (o) { return '<button class="chip' + (o === val ? ' on' : '') + '" data-val="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
       }
       if (t === 'file') {
@@ -1534,12 +1610,14 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       if (f[1] === 'chips' || f[1] === 'gayachips') { var on = el.querySelector('.chip.on'); row[f[0]] = on ? on.dataset.val : ''; }
       else row[f[0]] = String(el.value || '').trim();
     });
+    if (row.jenis === 'latihan') { row.judul = 'Latihan ' + (row.kategori || ''); if (!editingItem && itemCtx.preset && itemCtx.preset.id) row.id = itemCtx.preset.id; }
+    if (row.jenis === 'target') { row.id = 'target-' + row.ruang; row.judul = 'Target ' + ROOMS[row.ruang].nama; row.progres = String(Math.max(1, Math.min(31, num(row.progres, 20)))); }
     if (!row.judul) { toast('Isi dulu ' + S.f.find(function (f) { return f[0] === 'judul'; })[2].toLowerCase()); return; }
     if (row.link && !/^https?:\/\//i.test(row.link)) row.link = 'https://' + row.link;
     if (row.jenis === 'bab' && row.status === 'ACC') row.progres = '100';
-    if (row.jenis === 'gaya' && row.status === 'Dikuasai' && num(row.progres, 0) < 100) row.progres = '100';
+    if (row.jenis === 'gaya' && gayaIdx(row.status) >= 2) row.progres = '100';
     upsert('Item', row); sheet(null); render(false); buzz(); toast('Tersimpan');
-    if (row.jenis === 'gaya' && row.status === 'Dikuasai' && (!editingItem || editingItem.status !== 'Dikuasai')) confetti();
+    if (row.jenis === 'gaya' && gayaIdx(row.status) >= 2 && (!editingItem || gayaIdx(editingItem.status) < gayaIdx(row.status))) confetti();
   };
   $('btnDelItem').onclick = function () {
     var b = $('btnDelItem');
@@ -1656,9 +1734,12 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if (done) { nt.status = 'done'; nt.selesaiPada = today(); }
     upsert('Tugas', nt);
     var n = new Date();
-    upsert('Log', { id: uid('l'), tugasId: t.id, proyekId: t.proyekId, tanggal: today(), menit: String(mins), waktu: pad(n.getHours()) + ':' + pad(n.getMinutes()) });
+    var logId = uid('l');
+    upsert('Log', { id: logId, tugasId: t.id, proyekId: t.proyekId, tanggal: today(), menit: String(mins), waktu: pad(n.getHours()) + ':' + pad(n.getMinutes()) });
     render(true);
     if (done) { confetti(); ding(true); toast('🎉 Selesai! +' + mins + ' menit fokus'); } else toast('Progres tersimpan: ' + mins + ' menit');
+    var lr = ['khot', 'edit'].filter(function (k) { var rp = roomProj(k); return rp && rp.id === t.proyekId; })[0];
+    if (lr) setTimeout(function () { openItem(null, 'latihan', lr, { id: 'lt-' + logId, progres: String(mins), tanggal: today() }); $('itHead').textContent = 'Catat latihan ini? (boleh dilewati)'; }, done ? 1300 : 700);
   }
   var actx;
   function ding(soft) {
@@ -1800,6 +1881,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if ((x = e.target.closest('[data-roomgo]'))) { roomGo(x.dataset.roomgo); return; }
     if ((x = e.target.closest('[data-roomadd]'))) { var rp = roomProj(x.dataset.roomadd); openTask(null, { proyekId: rp && rp.id }); return; }
     if ((x = e.target.closest('[data-advance]'))) { var vi = state.Item.find(function (q) { return q.id === x.dataset.advance; }), stg = SCHEMA.video.f[2][3], nk = Math.min(stg.length - 1, Math.max(0, stg.indexOf(vi.status)) + 1); upsert('Item', Object.assign({}, vi, { status: stg[nk] })); buzz(20); if (stg[nk] === 'Tayang') confetti(); toast('Tahap: ' + stg[nk]); render(false); return; }
+    if ((x = e.target.closest('[data-settarget]'))) { var tr0 = x.dataset.settarget; if (tr0 === 'tesis') return; var ex = state.Item.find(function (q) { return q.id === 'target-' + tr0; }); openItem(ex ? ex.id : null, 'target', tr0); return; }
     if ((x = e.target.closest('[data-advlomba]'))) { var lm = state.Item.find(function (q) { return q.id === x.dataset.advlomba; }), ni = Math.min(LSTAGE.length - 1, lombaIdx(lm.status) + 1); upsert('Item', Object.assign({}, lm, { status: LSTAGE[ni] })); buzz(20); if (LSTAGE[ni] === 'Terkirim') confetti(); toast('Proses: ' + LSTAGE[ni]); render(false); return; }
     if ((x = e.target.closest('[data-lomba2task]'))) { var lo = state.Item.find(function (q) { return q.id === x.dataset.lomba2task; }), kp = roomProj('khot'); var nt = mkTask(kp ? kp.id : '', 'Kerjakan karya lomba: ' + lo.judul, 45, 'berat', 'khot', lo.tanggal ? dstr(addDays(parseD(lo.tanggal), -2)) : ''); nt.catatan = lo.link || ''; upsert('Tugas', nt); toast('Tugas lomba ditambahkan (deadline 2 hari sebelum batas)'); render(false); return; }
     if ((x = e.target.closest('[data-home]'))) { homeTab = x.dataset.home; buzz(); render(true); return; }
