@@ -105,6 +105,25 @@ Beranda menampilkan **cincin hitung mundur** untuk semua tenggat 2 bulan ke depa
 - Sediakan selalu beberapa tugas **ringan ≤ 15 menit** sebagai pengganti scroll.
 - Di kolom tambah tugas, **satu baris = satu tugas**, jadi kamu bisa menempel banyak sekaligus.
 
+## Pengingat tenggat lewat Google Calendar & email (baru di v9)
+
+**Cara kerjanya**
+- Setiap lomba, proyek video, amanah, dan tahapan tesis yang punya tanggal otomatis masuk kalender **Fokus** sebagai acara seharian **"⏳ Nama tenggat"**.
+- Di setiap kartu (dan di tugas yang punya deadline) ada pilihan **Ingatkan aku: H-7 · H-3 · H-1 · Hari H**.
+  - H-7, H-3, H-1 → **notifikasi Google Calendar di HP jam 07.00** (pastikan aplikasi Google Calendar terpasang & notifikasinya menyala).
+  - Semua pilihan, termasuk **Hari H**, juga masuk **email pagi (±05.30)** ke Gmail-mu.
+- Kalau tenggat diubah, acaranya ikut pindah. Kalau sudah selesai/tayang/terkirim atau dihapus, acaranya ikut hilang.
+- **Ringkasan pagi** (setiap hari ±05.30): agenda hari ini, 3 hal terpenting, tenggat 7 hari ke depan, yang terlambat.
+- **Review mingguan** (Kamis ±20.00): waktu fokus per proyek, hari aktif, tugas selesai, tenggat dekat, dan proyek utama yang belum disentuh.
+- Atur di aplikasi: **⚙︎ Pengaturan → 🔔 Pengingat & email** (nyalakan/matikan ringkasan, kirim email uji, sinkronkan tenggat).
+
+**Memasang (sekali saja, ±5 menit)**
+1. Buka spreadsheet **Fokus** → **Ekstensi → Apps Script**.
+2. Hapus semua isi `Code.gs` lama, tempel isi **Code.gs** yang baru dari folder ini, lalu **Simpan** (ikon disket).
+3. Di atas, pilih fungsi **setupAwal** → **Jalankan**. Google akan meminta izin baru (**kirim email atas namamu** dan **menjalankan pemicu otomatis**) → *Tinjau izin* → pilih akunmu → *Lanjutan* → *Buka Fokus (tidak aman)* → **Izinkan**. Data lama aman; hanya kolom `ingat` dan `dlEventId` yang ditambahkan di paling kanan tab Item dan Tugas.
+4. **Terapkan → Kelola deployment → ✏️ → Versi: Baru → Terapkan** (URL `/exec` tetap sama).
+5. Di aplikasi: **⚙︎ Pengaturan → 🔔 Pengingat & email → 📅 Sinkronkan tenggat** (supaya tenggat yang sudah ada langsung masuk kalender), lalu **✉️ Kirim email uji**.
+
 ## Kalau mengubah Code.gs nanti
 Setelah mengedit, pilih **Terapkan → Kelola deployment → ✏️ → Versi: Baru → Terapkan**. URL `/exec` tetap sama.
 

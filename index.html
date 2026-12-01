@@ -746,6 +746,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <div class="chips" id="tkTool"></div>
   <label class="f" for="tkDeadline">Deadline (opsional)</label>
   <input id="tkDeadline" type="date" class="inp">
+  <div id="tkIngatBox"><label class="f">Ingatkan aku</label><div id="tkIngatWrap"></div></div>
   <label class="f">Jadwalkan ke kalender (opsional)</label>
   <div class="row2"><input id="tkDate" type="date" class="inp"><input id="tkTime" type="time" class="inp" step="300"></div>
   <p class="muted" id="tkCalNote" style="font-size:12.5px;margin:6px 2px 0"></p>
@@ -839,12 +840,16 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     <b>🔒 Keamanan</b>
     <div id="secBody"></div>
   </div>
+  <div class="card" style="box-shadow:none;margin-top:14px">
+    <b>🔔 Pengingat &amp; email</b>
+    <div id="notifBody"></div>
+  </div>
   <button class="btn press" id="btnRefresh">⟳ Muat ulang data &amp; kalender</button>
   <button class="btn press" id="btnSound"></button>
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v8</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v9</p>
 </div>
 
 <!-- Layar fokus -->
@@ -969,7 +974,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   function persistCal() { ls('fk_cal', JSON.stringify({ items: cal, range: calRange })); }
 
   function mkTask(pid, judul, dur, energi, alat, dl) {
-    return { id: uid('t'), proyekId: pid, judul: judul, durasi: String(dur), energi: energi, alat: alat, deadline: dl || '', status: 'todo', dibuat: today(), selesaiPada: '', menitFokus: '0', catatan: '', jadwal: '', eventId: '' };
+    return { id: uid('t'), proyekId: pid, judul: judul, durasi: String(dur), energi: energi, alat: alat, deadline: dl || '', status: 'todo', dibuat: today(), selesaiPada: '', menitFokus: '0', catatan: '', jadwal: '', eventId: '', ingat: '', dlEventId: '' };
   }
   function seedLocal() {
     state = {
@@ -1462,12 +1467,12 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     latihan: { label: 'catatan latihan', f: [['tanggal', 'date', 'Tanggal'], ['kategori', 'gayachips', 'Yang dilatih'], ['progres', 'num', 'Lama latihan (menit)'], ['catatan', 'textarea', 'Jurnal latihan', 'Apa yang dilatih, apa yang diperbaiki, masukan ustadz…']] },
     karya: { label: 'karya', f: [['judul', 'text', 'Judul / teks karya', 'Contoh: Basmalah, Ayat Kursi'], ['kategori', 'gayachips', 'Khot'], ['tanggal', 'date', 'Tanggal selesai'], ['status', 'chips', 'Untuk', ['Latihan', 'Lomba', 'Pesanan', 'Hadiah', 'Pribadi']], ['file', 'file', 'Foto karya (opsional)'], ['link', 'url', 'Link foto / postingan (opsional)'], ['catatan', 'textarea', 'Catatan']] },
     target: { label: 'target bulanan', f: [['progres', 'num', 'Target hari aktif per bulan (latihan / kerja)']] },
-    lomba: { label: 'lomba', f: [['judul', 'text', 'Nama lomba'], ['tanggal', 'date', 'Batas kirim / tanggal lomba'], ['kategori', 'gayachips', 'Gaya yang dilombakan'], ['status', 'chips', 'Proses pengerjaan', ['Daftar', 'Sketching', 'Tashih', 'Tanfidz', 'Tartish', 'Terkirim', 'Pengumuman']], ['link', 'url', 'Link web lomba'], ['file', 'file', 'File lampiran (panduan, formulir, karya — PDF/Word/gambar)'], ['catatan', 'textarea', 'Catatan', 'Teks/ayat yang ditulis, ukuran kertas, hadiah, hasil pengumuman, dll.']] },
+    lomba: { label: 'lomba', f: [['judul', 'text', 'Nama lomba'], ['tanggal', 'date', 'Batas kirim / tanggal lomba'], ['ingat', 'ingat', 'Ingatkan aku'], ['kategori', 'gayachips', 'Gaya yang dilombakan'], ['status', 'chips', 'Proses pengerjaan', ['Daftar', 'Sketching', 'Tashih', 'Tanfidz', 'Tartish', 'Terkirim', 'Pengumuman']], ['link', 'url', 'Link web lomba'], ['file', 'file', 'File lampiran (panduan, formulir, karya — PDF/Word/gambar)'], ['catatan', 'textarea', 'Catatan', 'Teks/ayat yang ditulis, ukuran kertas, hadiah, hasil pengumuman, dll.']] },
     bab: { label: 'bab', f: [['kategori', 'text', 'Label', 'BAB I'], ['judul', 'text', 'Judul bab'], ['status', 'chips', 'Status', ['Belum mulai', 'Draf', 'Bimbingan', 'Revisi', 'ACC']], ['progres', 'range', 'Progres'], ['catatan', 'textarea', 'Sampai mana? Apa yang masih kurang?', 'Contoh: subbab 2.1–2.3 selesai, 2.4 riyadhah al-nafs belum'], ['link', 'url', 'Link file bab (Google Docs/Drive)'], ['file', 'file', 'Atau unggah file bab']] },
-    tahap: { label: 'tahapan', f: [['judul', 'text', 'Tahapan'], ['tanggal', 'date', 'Tanggal / target'], ['status', 'chips', 'Status', ['Belum', 'Sedang', 'Selesai']], ['catatan', 'textarea', 'Catatan']] },
+    tahap: { label: 'tahapan', f: [['judul', 'text', 'Tahapan'], ['tanggal', 'date', 'Tanggal / target'], ['ingat', 'ingat', 'Ingatkan aku'], ['status', 'chips', 'Status', ['Belum', 'Sedang', 'Selesai']], ['catatan', 'textarea', 'Catatan']] },
     catatan: { label: 'catatan bimbingan', f: [['tanggal', 'date', 'Tanggal bimbingan'], ['judul', 'text', 'Topik / bab'], ['catatan', 'textarea', 'Masukan dosen pembimbing', 'Tulis poin-poin revisi di sini'], ['status', 'chips', 'Tindak lanjut', ['Belum dikerjakan', 'Sedang', 'Beres']], ['link', 'url', 'Link (opsional)']] },
-    video: { label: 'proyek video', f: [['judul', 'text', 'Judul video'], ['kategori', 'text', 'Untuk acara / bagian', 'Contoh: Video PG, profil pondok'], ['status', 'chips', 'Tahap', ['Ide', 'Naskah', 'Syuting', 'Editing', 'Revisi', 'Tayang']], ['tanggal', 'date', 'Deadline'], ['link', 'url', 'Link file / Drive'], ['catatan', 'textarea', 'Catatan', 'Revisi dari atasan, durasi, format, dll.']] },
-    amanah: { label: 'amanah', f: [['judul', 'text', 'Amanah / tugas'], ['kategori', 'chips', 'Kategori', ['Multimedia', 'Mengajar', 'Kepanitiaan', 'Asrama', 'Pribadi', 'Lainnya']], ['status', 'chips', 'Status', ['Rutin', 'Berjalan', 'Selesai']], ['tanggal', 'date', 'Deadline (opsional)'], ['catatan', 'textarea', 'Keterangan', 'Contoh: setiap Senin–Kamis jam 2']] },
+    video: { label: 'proyek video', f: [['judul', 'text', 'Judul video'], ['kategori', 'text', 'Untuk acara / bagian', 'Contoh: Video PG, profil pondok'], ['status', 'chips', 'Tahap', ['Ide', 'Naskah', 'Syuting', 'Editing', 'Revisi', 'Tayang']], ['tanggal', 'date', 'Deadline'], ['ingat', 'ingat', 'Ingatkan aku'], ['link', 'url', 'Link file / Drive'], ['catatan', 'textarea', 'Catatan', 'Revisi dari atasan, durasi, format, dll.']] },
+    amanah: { label: 'amanah', f: [['judul', 'text', 'Amanah / tugas'], ['kategori', 'chips', 'Kategori', ['Multimedia', 'Mengajar', 'Kepanitiaan', 'Asrama', 'Pribadi', 'Lainnya']], ['status', 'chips', 'Status', ['Rutin', 'Berjalan', 'Selesai']], ['tanggal', 'date', 'Deadline (opsional)'], ['ingat', 'ingat', 'Ingatkan aku (kalau ada deadline)'], ['catatan', 'textarea', 'Keterangan', 'Contoh: setiap Senin–Kamis jam 2']] },
     skill: { label: 'skill', f: [['judul', 'text', 'Skill'], ['progres', 'range', 'Tingkat penguasaan'], ['status', 'chips', 'Status', ['Belajar', 'Lancar', 'Mahir']], ['catatan', 'textarea', 'Catatan latihan'], ['link', 'url', 'Tutorial / referensi']] },
     alat: { label: 'software', f: [['judul', 'text', 'Software'], ['progres', 'range', 'Penguasaan'], ['status', 'chips', 'Pemakaian', ['Sering dipakai', 'Kadang', 'Belajar']], ['catatan', 'textarea', 'Catatan', 'Shortcut favorit, versi, dll.']] },
     materi: { label: 'materi belajar', f: [['judul', 'text', 'Materi / kursus / tutorial'], ['link', 'url', 'Link'], ['progres', 'range', 'Progres'], ['status', 'chips', 'Status', ['Belum mulai', 'Sedang', 'Selesai']], ['catatan', 'textarea', 'Catatan']] },
@@ -1714,6 +1719,36 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     }).join('') + '</div>';
   }
 
+  /* ---- pengingat tenggat (Google Calendar + email, diurus Code.gs) ----
+     kolom `ingat` = "7,3,1,0" (hari sebelum tenggat; 0 = hari H). Item: kosong = semua, "tidak" = tanpa pengingat.
+     Tugas: kosong = tanpa pengingat. `dlEventId` hanya diatur server. */
+  var INGAT = [['7', 'H-7'], ['3', 'H-3'], ['1', 'H-1'], ['0', 'Hari H']], DL_JENIS = ['lomba', 'video', 'amanah', 'tahap'];
+  function ingatChips(id, val, isItem) {
+    var sel = val === 'tidak' ? [] : (!val ? (isItem ? ['7', '3', '1', '0'] : []) : String(val).split(','));
+    return '<div class="chips" id="' + id + '" data-multi="1">' + INGAT.map(function (o) { return '<button class="chip' + (sel.indexOf(o[0]) >= 0 ? ' on' : '') + '" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="muted" style="font-size:12.5px;margin:6px 2px 0">' + (cfg.mode === 'remote' ? '📅 Masuk Google Calendar (notifikasi HP jam 07.00) + ✉️ email pagi.' : 'Pengingat butuh sambungan Google (⚙︎ Pengaturan → Sambungkan).') + '</p>';
+  }
+  function ingatVal(el, isItem) {
+    var on = Array.prototype.slice.call(el.querySelectorAll('.chip.on')).map(function (b) { return b.dataset.val; });
+    return on.length ? on.join(',') : (isItem ? 'tidak' : '');
+  }
+  var dlWarned = false;
+  function syncDl(sheetName, id, hapus) {
+    if (cfg.mode !== 'remote') return Promise.resolve();
+    return flush().then(function () { return api('deadline', [sheetName, id, !!hapus]); }).then(function (res) {
+      var row = state[sheetName].find(function (x) { return x.id === id; }), nid = (res && res.dlEventId) || '';
+      if (row && row.dlEventId !== nid) { row.dlEventId = nid; persist(); }
+      if (nid && !hapus) toast('📅 Tenggat masuk Google Calendar');
+      loadCalQuiet();
+    }).catch(function (e) {
+      if (/tidak dikenal/i.test(e.message)) { if (!dlWarned) { dlWarned = true; toast('Tersimpan. Pengingat aktif setelah Code.gs diperbarui'); } }
+      else toast('Tersimpan, tapi kalender gagal: ' + e.message);
+    });
+  }
+  /* panggil setelah tenggat / status Item atau Tugas berubah */
+  function dlItem(it) { if (it && DL_JENIS.indexOf(it.jenis) >= 0 && (it.tanggal || it.dlEventId)) syncDl('Item', it.id); }
+  function dlTask(t) { if (t && (t.dlEventId || (t.deadline && t.ingat))) syncDl('Tugas', t.id); }
+
   /* ---- editor item ---- */
   var editingItem = null, itemCtx = null;
   function openItem(id, jenis, ruang, preset) {
@@ -1737,6 +1772,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
         var opts = t === 'chips' ? f[3] : (ruang === 'edit' ? items('edit', 'skill').concat(items('edit', 'alat')) : items('khot', 'gaya')).map(function (g) { return g.judul; }).concat(['Lainnya']);
         return lab + '<div class="chips" id="' + id2 + '" data-single="1">' + opts.map(function (o) { return '<button class="chip' + (o === val ? ' on' : '') + '" data-val="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>';
       }
+      if (t === 'ingat') return lab + ingatChips(id2, val, true);
       if (t === 'file') {
         var cur = val ? '<div class="cur">📄 <a href="' + esc(val.split('|').pop()) + '" target="_blank" rel="noopener">' + esc(val.indexOf('|') > 0 ? val.split('|')[0] : 'File terlampir') + '</a> · <button class="muted" data-clearfile="1" style="text-decoration:underline">hapus</button></div>' : '';
         return lab + '<div class="filebox"><input type="hidden" id="' + id2 + '" value="' + esc(val) + '"><div id="it_filecur">' + cur + '</div>' +
@@ -1752,7 +1788,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   }
   $('itBody').addEventListener('click', function (e) {
     var c = e.target.closest('.chip');
-    if (c) { buzz(); var box = c.parentNode, was = c.classList.contains('on'); box.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); if (!was) c.classList.add('on'); }
+    if (c) { buzz(); var box = c.parentNode, was = c.classList.contains('on'); if (box.dataset.multi) c.classList.toggle('on'); else { box.querySelectorAll('.chip').forEach(function (x) { x.classList.remove('on'); }); if (!was) c.classList.add('on'); } }
     if (e.target.closest('[data-clearfile]')) { $('it_file').value = ''; $('it_filecur').innerHTML = ''; }
   });
   function uploadFile() {
@@ -1775,7 +1811,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var S = SCHEMA[itemCtx.jenis], row = Object.assign({ id: uid('i'), ruang: itemCtx.ruang, jenis: itemCtx.jenis, judul: '', status: '', progres: '', tanggal: '', link: '', file: '', kategori: '', catatan: '', urutan: String(Date.now()) }, editingItem || {});
     S.f.forEach(function (f) {
       var el = $('it_' + f[0]); if (!el) return;
-      if (f[1] === 'chips' || f[1] === 'gayachips') { var on = el.querySelector('.chip.on'); row[f[0]] = on ? on.dataset.val : ''; }
+      if (f[1] === 'ingat') row.ingat = ingatVal(el, true);
+      else if (f[1] === 'chips' || f[1] === 'gayachips') { var on = el.querySelector('.chip.on'); row[f[0]] = on ? on.dataset.val : ''; }
       else row[f[0]] = String(el.value || '').trim();
     });
     if (row.jenis === 'latihan') { row.judul = 'Latihan ' + (row.kategori || ''); if (!editingItem && itemCtx.preset && itemCtx.preset.id) row.id = itemCtx.preset.id; }
@@ -1784,14 +1821,17 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if (row.link && !/^https?:\/\//i.test(row.link)) row.link = 'https://' + row.link;
     if (row.jenis === 'bab' && row.status === 'ACC') row.progres = '100';
     if (row.jenis === 'gaya' && gayaIdx(row.status) >= 2) row.progres = '100';
+    var old = editingItem;
     upsert('Item', row); sheet(null); render(false); buzz(); toast('Tersimpan');
+    if (!old || ['tanggal', 'ingat', 'judul', 'status', 'link'].some(function (k) { return (old[k] || '') !== (row[k] || ''); })) dlItem(row);
     if (row.jenis === 'gaya' && gayaIdx(row.status) >= 2 && (!editingItem || gayaIdx(editingItem.status) < gayaIdx(row.status))) confetti();
   };
   $('btnDelItem').onclick = function () {
     var b = $('btnDelItem');
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Ketuk sekali lagi untuk menghapus'; setTimeout(function () { b.dataset.sure = ''; b.textContent = 'Hapus'; }, 3000); return; }
     b.dataset.sure = ''; b.textContent = 'Hapus';
-    remove('Item', editingItem.id); sheet(null); render(false); toast('Dihapus');
+    var gone = editingItem, done0 = function () { remove('Item', gone.id); sheet(null); render(false); toast('Dihapus'); };
+    if (cfg.mode === 'remote' && gone.dlEventId) syncDl('Item', gone.id, true).then(done0); else done0();
   };
   function roomGo(r) {
     var p = roomProj(r); if (!p) return;
@@ -1940,7 +1980,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var ds = $('doDate').value || today(), done = chipVal('doStat') !== 'lanjut', n = new Date();
     var nt = Object.assign({}, t, { menitFokus: String(num(t.menitFokus, 0) + mins) });
     if (done) { nt.status = 'done'; nt.selesaiPada = ds; }
-    upsert('Tugas', nt);
+    upsert('Tugas', nt); if (done) dlTask(nt);
     var logId = uid('l');
     upsert('Log', { id: logId, tugasId: nt.id, proyekId: nt.proyekId, tanggal: ds, menit: String(mins), waktu: ds === today() ? pad(n.getHours()) + ':' + pad(n.getMinutes()) : '' });
     if (it && chipVal('doAdv', true).length) advanceItem(it.id, true);
@@ -1954,7 +1994,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   /* geser tahap video / lomba satu langkah */
   function advanceItem(id, quiet) {
     var it = state.Item.find(function (q) { return q.id === id; }), ns = nextStage(it); if (!ns) return;
-    upsert('Item', Object.assign({}, it, { status: ns })); buzz(20);
+    var nit = Object.assign({}, it, { status: ns }); upsert('Item', nit); buzz(20); if (itemDone(nit)) dlItem(nit);
     if (ns === 'Tayang' || ns === 'Terkirim') confetti();
     if (!quiet) { toast((it.jenis === 'lomba' ? 'Proses: ' : 'Tahap: ') + ns); render(false); }
   }
@@ -2022,7 +2062,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if (!t) return;
     var nt = Object.assign({}, t, { menitFokus: String(num(t.menitFokus, 0) + mins) });
     if (done) { nt.status = 'done'; nt.selesaiPada = today(); }
-    upsert('Tugas', nt);
+    upsert('Tugas', nt); if (done) dlTask(nt);
     var n = new Date();
     var logId = uid('l');
     upsert('Log', { id: logId, tugasId: t.id, proyekId: t.proyekId, tanggal: today(), menit: String(mins), waktu: pad(n.getHours()) + ':' + pad(n.getMinutes()) });
@@ -2058,6 +2098,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     chips('tkEnergy', [['ringan', 'Ringan'], ['berat', 'Berat (butuh mikir)']], t ? t.energi : 'berat');
     chips('tkTool', TOOLS, t ? t.alat : 'laptop');
     $('tkDeadline').value = t ? t.deadline : '';
+    $('tkIngatWrap').innerHTML = ingatChips('tkIngat', t ? (t.ingat || '') : '1,0', false); tkIngatShow();
     var jd = t && t.jadwal ? t.jadwal : (preset && preset.jadwal) || '';
     $('tkDate').value = jd.slice(0, 10); $('tkTime').value = jd.slice(11, 16);
     $('tkCalNote').textContent = cfg.mode === 'remote' ? 'Kalau diisi, tugas masuk ke kalender "Fokus" di Google Calendar-mu.' : 'Mode coba: jadwal hanya tampil di aplikasi ini.';
@@ -2067,6 +2108,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     sheet('shTask');
     if (!t && innerWidth >= 1000) setTimeout(function () { $('tkTitle').focus(); }, 300);
   }
+  function tkIngatShow() { $('tkIngatBox').classList.toggle('hidden', !$('tkDeadline').value); }
+  $('tkDeadline').addEventListener('input', tkIngatShow);
+  $('tkDeadline').addEventListener('change', tkIngatShow);
+  $('tkIngatWrap').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (c) { buzz(); c.classList.toggle('on'); } });
   $('btnSaveTask').onclick = function () {
     var lines = $('tkTitle').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
     if (!lines.length) { toast('Tulis dulu tugasnya'); return; }
@@ -2075,6 +2120,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if (dt && !tm) { toast('Isi juga jam mulainya'); return; }
     var jadwal = dt && tm ? dt + 'T' + tm : '';
     var f = { proyekId: pid, durasi: String(chipVal('tkDur') || 25), energi: chipVal('tkEnergy') || 'berat', alat: chipVal('tkTool') || 'bebas', deadline: $('tkDeadline').value, catatan: $('tkNote').value.trim() };
+    f.ingat = f.deadline ? ingatVal($('tkIngat'), false) : '';
     var saved = [];
     if (editingTask) { var nt = Object.assign({}, editingTask, f, { judul: lines.join(' ') }); saved.push({ row: nt, old: editingTask.jadwal || '' }); }
     else lines.forEach(function (l, i) {
@@ -2087,6 +2133,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       var changed = want !== s.old || (want && editingTask && (editingTask.judul !== s.row.judul || editingTask.durasi !== s.row.durasi));
       s.row.jadwal = want;
       upsert('Tugas', s.row);
+      if (editingTask ? ['deadline', 'ingat', 'judul'].some(function (k) { return (editingTask[k] || '') !== (s.row[k] || ''); }) : (s.row.deadline && s.row.ingat)) dlTask(s.row);
       if (cfg.mode === 'remote' && changed) {
         var task = s.row;
         flush().then(function () { return api(want ? 'schedule' : 'unschedule', want ? [task.id] : [task.id]); })
@@ -2103,7 +2150,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     b.dataset.sure = ''; b.textContent = 'Hapus tugas';
     var t = editingTask;
     var after = function () { remove('Tugas', t.id); sheet(null); render(false); toast('Tugas dihapus'); };
-    if (cfg.mode === 'remote' && t.eventId) flush().then(function () { return api('unschedule', [t.id]); }).catch(function () {}).then(function () { after(); loadCalQuiet(); });
+    if (cfg.mode === 'remote' && (t.eventId || t.dlEventId)) flush().then(function () { return t.eventId ? api('unschedule', [t.id]) : null; }).catch(function () {}).then(function () { return t.dlEventId ? syncDl('Tugas', t.id, true) : null; }).then(function () { after(); loadCalQuiet(); });
     else after();
   };
   $('btnStartTask').onclick = function () { var t = editingTask; sheet(null); startFocus(t, num(t.durasi, 25)); };
@@ -2112,7 +2159,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var t = state.Tugas.find(function (x) { return x.id === id; }); if (!t) return;
     var done = t.status !== 'done', row = btn.closest('.task');
     buzz(done ? 25 : 10);
-    var apply = function () { upsert('Tugas', Object.assign({}, t, { status: done ? 'done' : 'todo', selesaiPada: done ? today() : '' })); render(false); };
+    var apply = function () { var nt = Object.assign({}, t, { status: done ? 'done' : 'todo', selesaiPada: done ? today() : '' }); upsert('Tugas', nt); render(false); dlTask(nt); };
     if (done && row) {
       row.classList.add('completing'); ding(true);
       setTimeout(function () { if (!(view === 'proj' && showDone)) row.classList.add('leaving'); }, 450);
@@ -2353,8 +2400,41 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   });
 
   /* ================= pengaturan ================= */
+  /* ---- 🔔 pengingat & email (setelan disimpan di server: Script Properties "NOTIF") ---- */
+  var notif = null;
+  function notifP(t) { return '<p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.45">' + t + '</p>'; }
+  function renderNotif(msg) {
+    var box = $('notifBody');
+    if (cfg.mode !== 'remote') { box.innerHTML = notifP('Sambungkan ke Google Sheets dulu. Setelah itu tenggat masuk Google Calendar dan pengingat dikirim ke Gmail-mu.'); return; }
+    if (!notif) {
+      box.innerHTML = notifP('Memuat…');
+      api('notif', []).then(function (n) { notif = n; renderNotif(); }).catch(function (e) {
+        box.innerHTML = notifP(/tidak dikenal/i.test(e.message) ? '⚠️ Backend belum diperbarui. Tempel <b>Code.gs</b> versi baru di Apps Script, jalankan <b>setupAwal</b>, lalu <b>Terapkan → Kelola deployment → Versi baru</b> (lihat PANDUAN.md).' : 'Gagal memuat: ' + esc(e.message));
+      });
+      return;
+    }
+    var row = function (k, label, sub) { return '<div class="tglrow"><span>' + label + '<br><small class="muted" style="font-weight:500">' + sub + '</small></span><button class="tgl' + (notif[k] ? ' on' : '') + '" data-ntf="' + k + '" role="switch" aria-checked="' + !!notif[k] + '" aria-label="' + label + '"></button></div>'; };
+    box.innerHTML = row('pagi', 'Ringkasan pagi', 'Setiap hari ±05.30: agenda, 3 hal terpenting, tenggat dekat') +
+      row('mingguan', 'Review mingguan', 'Kamis ±20.00: waktu fokus per proyek, yang selesai, yang terlambat') +
+      notifP('Pengingat tenggat (H-7, H-3, H-1, Hari H) <b>selalu</b> dikirim sesuai pilihan di tiap lomba/video/amanah/tugas. Dikirim ke <b>' + esc(notif.email || 'akun Google-mu') + '</b>.' +
+        (notif.pemicu ? '' : '<br>⚠️ Pemicu otomatis belum terpasang: jalankan <b>setupAwal</b> sekali di Apps Script.')) +
+      (msg ? notifP(msg) : '') +
+      '<div class="row2" style="margin-top:4px"><button class="btn press" data-ntfact="test">✉️ Kirim email uji</button><button class="btn press" data-ntfact="sync">📅 Sinkronkan tenggat</button></div>';
+  }
+  $('notifBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ntf]'), a = e.target.closest('[data-ntfact]'); if (!b && !a) return; buzz();
+    if (b) {
+      var o = {}; o[b.dataset.ntf] = !notif[b.dataset.ntf]; notif[b.dataset.ntf] = o[b.dataset.ntf]; renderNotif();
+      api('setNotif', [o]).then(function (n) { notif = n; renderNotif(); toast('Setelan email tersimpan'); }).catch(function (er) { toast('Gagal: ' + er.message); notif = null; renderNotif(); });
+      return;
+    }
+    a.disabled = true; a.textContent = 'Sebentar…';
+    if (a.dataset.ntfact === 'test') api('testEmail', []).then(function (r) { renderNotif('✓ Email uji terkirim ke ' + esc(r.ke || 'Gmail-mu') + '. Cek kotak masuk (atau folder Promosi/Spam).'); }).catch(function (er) { renderNotif('Gagal mengirim: ' + esc(er.message)); });
+    else flush().then(function () { return api('syncDeadlines', []); }).then(function (r) { renderNotif('✓ Kalender rapi: ' + r.dibuat + ' dibuat, ' + r.diperbarui + ' diperbarui, ' + r.dihapus + ' dihapus.'); return load(); }).catch(function (er) { renderNotif('Gagal: ' + esc(er.message)); });
+  });
+
   function openSettings() {
-    renderSec();
+    renderSec(); renderNotif();
     $('setName').value = userName;
     $('setMode').textContent = cfg.mode === 'remote' ? 'Tersambung ke Google Sheets & Kalender' : 'Coba (data di perangkat ini)';
     var t = num(ls('fk_time'), 0);
