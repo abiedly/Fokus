@@ -170,11 +170,17 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .dlcard>b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dlcard>small{font-size:11px;color:var(--sub);line-height:1.2}
 .dlside{display:flex;align-items:center;gap:10px}
-.hero2{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:10px}
-.hero2 .ic{width:44px;height:44px;border-radius:15px;background:var(--bg);display:grid;place-items:center;flex:0 0 44px}
-.hero2 b{display:block;font-size:16px}
-.hero2 span{font-size:13px;color:var(--sub)}
-.hero2 .go{margin-left:auto;color:var(--sub)}
+/* kartu "aku tahu mau ngapain": setara .hero, warna teal */
+.hero.hero-do{margin-top:12px;background:#2f8f9d;color:#fff}
+.hero.hero-do .ic{background:rgba(255,255,255,.16);position:relative}
+.hero.hero-do .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid rgba(255,255,255,.55);animation:ping 2.6s var(--ease) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.45);opacity:0}}
+.hero.hero-do .ic svg{animation:playbeat 2.6s ease-in-out infinite;fill:#fff;stroke:#fff}
+@keyframes playbeat{0%,100%{transform:none}10%{transform:translateX(3px) scale(1.15)}22%{transform:none}}
+.hero.hero-do span{opacity:.85}
+.hero.hero-do .go{background:#fff;color:#2f8f9d}
+.hero.hero-do::after{background:radial-gradient(circle,rgba(156,194,124,.5),transparent 70%);animation-duration:9s;animation-direction:reverse}
+.hero.hero-do::before{background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)!important;animation-delay:3.9s}
 .menu3 button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--bg);margin-top:10px}
 .menu3 .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 42px;color:#fff}
 .menu3 b{display:block;font-size:15.5px}.menu3 span{font-size:13px;color:var(--sub)}
@@ -602,11 +608,40 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
 .task.completing .chk{animation:chkpop .5s var(--spring)}
 @keyframes chkpop{40%{transform:scale(1.35)}}
 
-/* hover (desktop) */
-@media (hover:hover){
-  .card,.ag,.gaya,.mroom,.tile,.kpi,.task,.irow,.lcard,.attile,.ev{transition:transform .35s var(--ease),box-shadow .35s var(--ease),max-height .4s var(--ease),opacity .35s}
-  .ag:hover,.gaya:hover,.mroom:hover,.tile:hover,.kpi:hover,.irow:hover,.lcard:hover,.attile:hover,.task:hover,.ev:hover,.plist .card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(29,27,25,.12)}
+/* hover (desktop): elemen yang bisa diklik "terangkat" sebelum diklik.
+   Pakai properti `translate`/`scale` (bukan `transform`) supaya tidak bentrok dengan animasi masuk & :active. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .press,.btn,.chip,.pill,.lnk,.addlink,.task,.ag,.gaya,.mroom,.tile,.kpi,.irow,.lcard,.attile,.ev,.dlcard,.kcard,.tr2,.sfree,.fab,.round,.ringbtn,.menu3 button,.dosug button,#sideNav button,#navPill button,.lproc~.acts button,.acts button,.acts a{transition:translate .35s var(--spring),scale .35s var(--spring),box-shadow .35s var(--ease),background .2s,opacity .35s,transform .3s var(--ease),max-height .4s var(--ease),padding .4s var(--ease),margin .4s var(--ease)}
+  .task:hover,.ag:hover,.gaya:hover,.mroom:hover,.tile:hover,.kpi:hover,.irow:hover,.lcard:hover,.attile:hover,.ev:hover,.dlcard:hover,.kcard:hover,.plist .card:hover,.menu3 button:hover,.sfree:hover{translate:0 -4px;scale:1.015;box-shadow:0 16px 36px rgba(29,27,25,.16);z-index:2}
+  .hero:hover{translate:0 -4px;scale:1.012;box-shadow:0 20px 44px rgba(29,27,25,.22)}
+  .hero:hover .go{scale:1.12}
+  .hero .go{transition:scale .35s var(--spring)}
+  .btn:hover,.chip:hover,.pill:hover,.addlink:hover,.lnk:hover,.round:hover,.dosug button:hover,.acts button:hover,.acts a:hover,.btn-dark:hover{translate:0 -2px;scale:1.04;box-shadow:0 8px 20px rgba(29,27,25,.14)}
+  .fab:hover{translate:0 -3px;scale:1.08;box-shadow:0 16px 34px rgba(0,0,0,.3)}
+  .ringbtn:hover,.tr2:hover{scale:1.04}
+  #sideNav button:hover{translate:4px 0}
+  #navPill button:hover svg{scale:1.2;transition:scale .35s var(--spring)}
+  .press,.btn,.chip,.pill,.lnk,.addlink,.dlcard,.task,.ag{cursor:pointer}
+  .dlcard:hover .dlr{scale:1.08;transition:scale .4s var(--spring)}
 }
+@media (prefers-color-scheme:dark) and (hover:hover){
+  .task:hover,.ag:hover,.gaya:hover,.mroom:hover,.tile:hover,.kpi:hover,.irow:hover,.lcard:hover,.attile:hover,.ev:hover,.dlcard:hover,.kcard:hover,.menu3 button:hover,.hero:hover,.btn:hover,.chip:hover,.pill:hover{box-shadow:0 14px 34px rgba(0,0,0,.5)}
+}
+
+/* Beranda: motion tambahan */
+.wave{display:inline-block;transform-origin:70% 80%;animation:wave 2.4s ease-in-out 1s 2}
+@keyframes wave{0%,60%,100%{transform:none}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+.view.enter .dlcard{animation:dlin .7s var(--spring) both;animation-delay:calc(var(--k,0) * 70ms + 260ms)}
+@keyframes dlin{from{opacity:0;transform:translateX(24px) scale(.9)}}
+.dlcard.hot .dlr{border-radius:50%;animation:hotpulse 2.2s ease-in-out infinite}
+@keyframes hotpulse{50%{box-shadow:0 0 0 7px rgba(224,96,63,.18)}}
+#v-home .sec h3::after{content:"";display:block;height:3px;width:20px;border-radius:3px;background:var(--coral);margin-top:5px;transform-origin:left}
+#v-home .sec:nth-of-type(3n+1) h3::after{background:#2f8f9d}
+#v-home .sec:nth-of-type(3n+2) h3::after{background:#d9b04a}
+.view.enter#v-home .sec h3::after{animation:barin .8s var(--spring) both;animation-delay:calc(var(--i,0) * 55ms + 300ms)}
+@keyframes barin{from{transform:scaleX(0)}}
+#v-home .sec:hover h3::after{width:34px;transition:width .4s var(--spring)}
+.view.enter .datehero .r .t{animation:slidein .7s var(--ease) .35s both}
 @media (prefers-reduced-motion:reduce){.ambient i,.deco span,.hero::before{animation:none!important}.stg.rv{opacity:1;transform:none}}
 
 /* ---------- desktop ---------- */
@@ -850,7 +885,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v10</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v11</p>
 </div>
 
 <!-- Layar fokus -->
@@ -1164,8 +1199,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   function dlStrip(i0, list) {
     list = list || deadlines(60);
     if (!list.length) return '<div class="hint stg" style="--i:' + i0 + '">Belum ada tenggat dalam 2 bulan ke depan. Isi tanggal deadline di lomba, video, amanah, atau tugas supaya muncul di sini.</div>';
-    return '<div class="dlstrip stg" style="--i:' + i0 + '">' + list.slice(0, 14).map(function (d) {
-      return '<button class="dlcard press" ' + (d.kind === 'item' ? 'data-item' : 'data-open') + '="' + esc(d.id) + '" style="--dc:' + esc(d.warna) + '">' + dlRing(d.ds, 54) +
+    return '<div class="dlstrip stg" style="--i:' + i0 + '">' + list.slice(0, 14).map(function (d, k) {
+      return '<button class="dlcard press' + (d.n <= 3 ? ' hot' : '') + '" ' + (d.kind === 'item' ? 'data-item' : 'data-open') + '="' + esc(d.id) + '" style="--dc:' + esc(d.warna) + ';--k:' + k + '">' + dlRing(d.ds, 54) +
         '<b>' + esc(d.judul) + '</b><small>' + esc(d.sub) + '</small></button>';
     }).join('') + '</div>';
   }
@@ -1233,13 +1268,13 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var allList = homeTab === 'all' ? openTasks().sort(function (a, b) { return score(b).s - score(a).s; }) : null;
 
     var left =
-      '<div class="topbar stg" style="--i:0"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">' + esc((userName || 'F').charAt(0).toUpperCase()) + '</div><div class="hello"><b>' + greet() + ', ' + esc(userName) + ' 👋</b><span>Semoga harimu terarah.</span></div></div>' + settingsBtn() + '</div>' +
+      '<div class="topbar stg" style="--i:0"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">' + esc((userName || 'F').charAt(0).toUpperCase()) + '</div><div class="hello"><b>' + greet() + ', ' + esc(userName) + ' <span class="wave">👋</span></b><span>Semoga harimu terarah.</span></div></div>' + settingsBtn() + '</div>' +
       '<div class="pills stg" style="--i:1">' + [['today', 'Hari ini'], ['tomorrow', 'Besok'], ['all', 'Semua']].map(function (x) { return '<button class="pill press' + (homeTab === x[0] ? ' on' : '') + '" data-home="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '<button class="pill-add press" data-act="add" aria-label="Tambah">' + I.plus + '</button></div>' +
       '<div class="datehero stg" style="--i:2"><div class="l"><div class="dow">' + HARI[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getDay()] + '</div><div class="d">' + (homeTab === 'tomorrow' ? addDays(d, 1) : d).getDate() + '</div><div class="m">' + BULAN[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getMonth()] + '</div></div>' +
       '<div class="r"><div class="t" id="clock">' + hm(d) + '</div><div class="s">' + (fi.busy ? 'Sedang ada jadwal' : 'Luang ' + fmtMin(fi.mins)) + '</div></div></div>' +
       '<button class="hero press stg" style="--i:3" data-act="free"><span class="ic">' + I.bolt + '</span><span><b>Aku lagi kosong</b><span>' + esc(freeTxt) + '</span></span><span class="go">' + I.arrow + '</span></button>' +
-      '<button class="hero2 press stg" style="--i:3" data-act="do"><span class="ic">' + I.play + '</span><span><b>Aku tahu mau ngapain</b><span>Mulai timer, atau catat yang sudah dikerjakan</span></span><span class="go">' + I.arrow + '</span></button>' +
+      '<button class="hero hero-do press stg" style="--i:3" data-act="do"><span class="ic">' + I.play + '</span><span><b>Aku tahu mau ngapain</b><span>Mulai timer atau catat kegiatan</span></span><span class="go">' + I.arrow + '</span></button>' +
       '<div class="sec stg" style="--i:4"><h3>Tenggat terdekat</h3><span class="lnk">' + deadlines(60).length + ' dalam 2 bulan</span></div>' + dlStrip(4);
 
     var agendaHtml;
