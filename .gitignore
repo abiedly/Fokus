@@ -1,0 +1,10 @@
+# Catatan proyek untuk Claude Code — berisi konteks pribadi, jangan diunggah ke repo publik
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+# Sampah sistem
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
