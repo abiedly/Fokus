@@ -882,6 +882,8 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <input id="setName" class="inp">
   <label class="f">Tampilan</label>
   <div class="chips" id="setTheme"></div>
+  <label class="f">Bahasa · Language</label>
+  <div class="chips" id="setLang" data-raw="1"></div>
   <div class="card" style="box-shadow:none;margin-top:14px">
     <div><b>Mode:</b> <span id="setMode"></span></div>
     <div class="muted" id="setSync" style="font-size:13.5px"></div>
@@ -899,7 +901,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v14</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v15</p>
 </div>
 
 <!-- Layar fokus -->
@@ -947,6 +949,11 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+  /* bahasa tampilan: fk_lang = 'id' (bawaan) | 'en'. Data di spreadsheet tetap bahasa Indonesia.
+     Teks dinamis memakai L(id, en); teks tetap diterjemahkan otomatis oleh kamus EN (lihat bagian "bahasa"). */
+  var LANG = ls('fk_lang') === 'en' ? 'en' : 'id';
+  function L(id, en) { return LANG === 'en' ? en : id; }
+  document.documentElement.lang = LANG;
   function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
@@ -958,13 +965,13 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   function daysLeft(s) { var d = parseD(s); if (!d) return null; return Math.round((d - parseD(today())) / 86400000); }
   function num(v, def) { var n = Number(v); return v !== '' && v != null && isFinite(n) ? n : def; }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 10); } catch (e) {} }
-  function fmtDL(s) { var n = daysLeft(s); if (n === null) return ''; if (n < 0) return 'lewat ' + (-n) + ' hr'; if (n === 0) return 'hari ini'; if (n === 1) return 'besok'; return n + ' hari lagi'; }
-  function fmtMin(m) { m = Math.round(m); if (m < 60) return m + ' mnt'; return Math.floor(m / 60) + ' j' + (m % 60 ? ' ' + (m % 60) + ' m' : ''); }
+  function fmtDL(s) { var n = daysLeft(s); if (n === null) return ''; if (LANG === 'en') return n < 0 ? (-n) + 'd overdue' : n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'; if (n < 0) return 'lewat ' + (-n) + ' hr'; if (n === 0) return 'hari ini'; if (n === 1) return 'besok'; return n + ' hari lagi'; }
+  function fmtMin(m) { m = Math.round(m); if (m < 60) return m + L(' mnt', ' min'); return Math.floor(m / 60) + L(' j', ' h') + (m % 60 ? ' ' + (m % 60) + ' m' : ''); }
   function lum(hex) { var h = (hex || '#888').replace('#', ''); if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join(''); var r = parseInt(h.substr(0, 2), 16) / 255, g = parseInt(h.substr(2, 2), 16) / 255, b = parseInt(h.substr(4, 2), 16) / 255; return 0.299 * r + 0.587 * g + 0.114 * b; }
   function onColor(hex) { return lum(hex) > 0.68 ? '#1d1b19' : '#ffffff'; }
-  var BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-  var HR3 = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  var BULAN = L(['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+  var HARI = L(['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+  var HR3 = L(['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
   var toastT;
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   function confetti() {
@@ -1268,7 +1275,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   var view = 'home', homeTab = 'today', projTab = 'proj', projFilter = 'aktif', taskFilter = 'all', showDone = false;
   var schedDay = today(), schedMode = 'day';
 
-  function greet() { var h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam'; }
+  function greet() { var h = new Date().getHours(); return h < 11 ? L('Selamat pagi', 'Good morning') : h < 15 ? L('Selamat siang', 'Good afternoon') : h < 18 ? L('Selamat sore', 'Good afternoon') : L('Selamat malam', 'Good evening'); }
   function settingsBtn() { return '<button class="round press" data-act="settings" aria-label="Pengaturan">' + I.gear + '</button>'; }
 
   function renderHome() {
@@ -1305,7 +1312,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
 
     var right =
       '<div class="sec stg" style="--i:6"><h3>Performa fokus' + info('Setiap kotak = satu hari dalam 12 minggu terakhir. Makin terang, makin banyak menit fokus tercatat (dari timer atau ✓ Catat).') + '</h3><span class="lnk">12 minggu</span></div>' +
-      '<div class="card perf stg" style="--i:7"><div class="l"><b>Minggu ini<span class="big"><span data-count="' + lastN(7).reduce(function (a, x) { return a + minutesOn(x); }, 0) + '">0</span> mnt</span></b>' + weekDelta() + '<button class="btn-dark press" data-go="rep">Lihat laporan</button></div>' + heatmap() + '</div>' +
+      '<div class="card perf stg" style="--i:7"><div class="l"><b>' + L('Minggu ini', 'This week') + '<span class="big"><span data-count="' + lastN(7).reduce(function (a, x) { return a + minutesOn(x); }, 0) + '">0</span>' + L(' mnt', ' min') + '</span></b>' + weekDelta() + '<button class="btn-dark press" data-go="rep">Lihat laporan</button></div>' + heatmap() + '</div>' +
       '<div class="sec stg" style="--i:8"><h3>Ruang fokus' + info('Angka = <b>hari aktif bulan ini / target</b> (Tesis: rata-rata progres bab). Hari aktif dihitung dari sesi fokus atau catatan latihan di ruang itu.') + '</h3><button class="lnk" data-go="room">Buka</button></div>' + miniRooms(8) + '</div><div class="hr2">' +
       '<div class="sec stg" style="--i:8"><h3>3 hal terpenting' + info('Kalau hari ini cuma sempat 3 hal, ini dia — dipilih otomatis dari <b>prioritas proyek</b> dan <b>deadline terdekat</b>. Diambil dari daftar <b>tugas</b>; isi Ruang Fokus (lomba, video, bab) bisa diubah jadi tugas lewat <b>Rencana mundur</b>.') + '</h3>' + (top.length ? '<button class="lnk" data-go="proj" data-ptab="tasks">Lihat semua</button>' : '') + '</div>' +
       '<div class="tlist">' + (top.length ? top.map(function (t, i) { return taskRow(t, 9 + i); }).join('') :
@@ -1336,7 +1343,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     } else {
       var first = new Date(sel.getFullYear(), sel.getMonth(), 1), gs = addDays(first, -((first.getDay() + 6) % 7));
       body += '<div class="weekhead stg" style="--i:2"><button class="round press" data-mo="-1" aria-label="Bulan lalu">' + I.left + '</button><b>' + BULAN[sel.getMonth()] + ' ' + sel.getFullYear() + '</b><button class="round press" data-mo="1" aria-label="Bulan depan">' + I.right + '</button></div>';
-      body += '<div class="card stg" style="--i:3"><div class="month">' + ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) { return '<div class="h">' + h + '</div>'; }).join('');
+      body += '<div class="card stg" style="--i:3"><div class="month">' + HR3.slice(1).concat(HR3[0]).map(function (h) { return '<div class="h">' + h + '</div>'; }).join('');
       for (var k = 0; k < 42; k++) {
         var x = addDays(gs, k), ds = dstr(x), it = agendaFor(ds).items;
         var dots = it.slice(0, 3).map(function (q) { return '<i style="background:' + esc(q.color) + '"></i>'; }).join('');
@@ -1415,7 +1422,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
       var tl = state.Tugas.filter(function (x) { return (taskFilter === 'all' || x.proyekId === taskFilter) && (showDone || x.status !== 'done'); });
       var op = tl.filter(function (x) { return x.status !== 'done'; }).sort(function (a, b) { return score(b).s - score(a).s; });
       var dn2 = tl.filter(function (x) { return x.status === 'done'; }).sort(function (a, b) { return (b.selesaiPada || '').localeCompare(a.selesaiPada || ''); });
-      html += '<div class="tlist">' + (op.concat(dn2).map(function (x, i) { return taskRow(x, 7 + Math.min(i, 10)); }).join('') || '<div class="card empty">Kosong. Tekan <b>+</b> untuk menambah tugas.</div>') + '</div>' +
+      html += '<div class="tlist">' + (op.concat(dn2).map(function (x, i) { return taskRow(x, 7 + Math.min(i, 10)); }).join('') || '<div class="card empty">' + L('Kosong. Tekan <b>+</b> untuk menambah tugas.', 'Empty. Tap <b>+</b> to add a task.') + '</div>') + '</div>' +
         '<button class="btn press" data-act="toggledone">' + (showDone ? 'Sembunyikan yang sudah selesai' : 'Tampilkan yang sudah selesai') + '</button>';
     }
     $('v-proj').innerHTML = html;
@@ -1561,7 +1568,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     var last = lat.map(function (x) { return x.tanggal; }).filter(Boolean).sort().pop();
     return { min: lat.reduce(function (a, x) { return a + num(x.progres, 0); }, 0), last: last, karya: kr.length };
   }
-  function sinceTxt(ds) { var n = daysLeft(ds); if (n === null) return 'belum pernah dicatat'; n = -n; return n <= 0 ? 'hari ini' : n === 1 ? 'kemarin' : n + ' hari lalu'; }
+  function sinceTxt(ds) { var n = daysLeft(ds); if (n === null) return L('belum pernah dicatat', 'never logged'); n = -n; return n <= 0 ? L('hari ini', 'today') : n === 1 ? L('kemarin', 'yesterday') : n + L(' hari lalu', ' days ago'); }
 
   function upsertMany(sheet, rows) {
     rows.forEach(function (row) {
@@ -1637,7 +1644,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
       case 'gaya':
         var gi = gayaIdx(it.status), tr = gayaTrack(it);
         var body = gi === 1 ? '<div class="pc"><span>Kurikulum</span><span>' + num(it.progres, 0) + '%</span></div>' + bar(it.progres)
-          : gi >= 2 ? '<div class="dev"><span>🌱 Pengembangan</span><b>' + (tr.min ? fmtMin(tr.min) : '0 mnt') + ' latihan · ' + tr.karya + ' karya</b><small>Terakhir latihan: ' + sinceTxt(tr.last) + '</small></div>'
+          : gi >= 2 ? '<div class="dev"><span>🌱 ' + L('Pengembangan', 'Growth') + '</span><b>' + fmtMin(tr.min || 0) + L(' latihan · ', ' practice · ') + tr.karya + L(' karya', ' works') + '</b><small>' + L('Terakhir latihan: ', 'Last practice: ') + sinceTxt(tr.last) + '</small></div>'
           : '';
         return '<button class="gaya stg press g' + gi + '" ' + st + ' ' + d + '><div class="ar" lang="ar" dir="rtl">' + esc(it.kategori) + '</div><div class="nm">' + esc(it.judul) + (gi === 3 ? ' 🎓' : '') + '</div>' +
           '<div class="gsteps">' + GSTAGE.map(function (_, j) { return '<i class="' + (j <= gi ? 'on' : '') + '"></i>'; }).join('') + '</div>' + stBadge(GSTAGE[gi]) + body +
@@ -1931,7 +1938,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     var fi = freeInfo(), o = lastOpt || { time: 25, energy: 'segar', tools: ['laptop', 'hp'] };
     var preset = [15, 25, 45, 60, 90], tm = o.time;
     if (!fi.busy) { tm = fi.mins < 15 ? 15 : (preset.filter(function (x) { return x <= fi.mins; }).pop() || 15); }
-    $('pkFree').innerHTML = I.cal + '<span>' + (fi.busy ? 'Menurut kalender kamu sedang <b>' + esc(fi.cur.judul) + '</b> sampai ' + hm(fi.cur.end) + '.' : fi.next ? 'Kamu luang <b>' + fmtMin(fi.mins) + '</b> sampai <b>' + esc(fi.next.judul) + '</b> (' + hm(fi.next.start) + ').' : 'Tidak ada jadwal lagi hari ini. Luang <b>' + fmtMin(fi.mins) + '</b> sampai jam 22.00.') + '</span>';
+    $('pkFree').innerHTML = I.cal + '<span>' + (fi.busy ? L('Menurut kalender kamu sedang <b>', 'Your calendar says you are in <b>') + esc(fi.cur.judul) + L('</b> sampai ', '</b> until ') + hm(fi.cur.end) + '.' : fi.next ? L('Kamu luang <b>', 'You are free for <b>') + fmtMin(fi.mins) + L('</b> sampai <b>', '</b> until <b>') + esc(fi.next.judul) + '</b> (' + hm(fi.next.start) + ').' : L('Tidak ada jadwal lagi hari ini. Luang <b>', 'Nothing else scheduled today. Free for <b>') + fmtMin(fi.mins) + L('</b> sampai jam 22.00.', '</b> until 22.00.')) + '</span>';
     chips('pkTime', [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam']], tm);
     chips('pkEnergy', [['segar', '⚡ Segar'], ['capek', '😮‍💨 Capek']], o.energy);
     chips('pkTools', TOOLS.slice(0, 3), o.tools, true);
@@ -1943,7 +1950,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     var r = pick(lastOpt, skipped), box = $('pickResult');
     $('pickAsk').classList.add('hidden'); box.classList.remove('hidden');
     if (!r) {
-      box.innerHTML = '<h3>Tidak ada tugas yang cocok</h3><p class="muted">' + (lastOpt.energy === 'capek' ? 'Belum ada tugas <b>ringan</b> untuk kondisi capek. ' : '') + 'Tambahkan tugas kecil, atau istirahat dengan sengaja (bukan scroll): wudhu, jalan kaki 5 menit, atau tidur 15 menit.</p>' +
+      box.innerHTML = '<h3>Tidak ada tugas yang cocok</h3><p class="muted">' + (lastOpt.energy === 'capek' ? L('Belum ada tugas <b>ringan</b> untuk kondisi capek. ', 'No <b>light</b> tasks for when you are tired yet. ') : '') + L('Tambahkan tugas kecil, atau istirahat dengan sengaja (bukan scroll): wudhu, jalan kaki 5 menit, atau tidur 15 menit.', 'Add a small task, or rest on purpose (not scrolling): wudu, a 5-minute walk, or a 15-minute nap.') + '</p>' +
         '<button class="btn primary press" id="pkAdd">' + I.plus + 'Tambah tugas</button><button class="btn press" id="pkBack">Ubah pilihan</button>';
       $('pkAdd').onclick = function () { openTask(null); };
       $('pkBack').onclick = function () { $('pickAsk').classList.remove('hidden'); box.classList.add('hidden'); };
@@ -1954,7 +1961,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
       '<div class="pickcard in" style="background:' + esc(p.warna) + ';color:' + fg + '"><div class="pj">' + esc(p.nama) + '</div><div class="nm">' + esc(t.judul) + '</div>' +
       '<div class="why">' + r.why.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' + (t.catatan ? '<p style="margin:12px 0 0;opacity:.9;font-size:14px">📎 ' + esc(t.catatan) + '</p>' : '') + '</div>' +
       (r.note ? '<p class="muted" style="font-size:13.5px">ℹ️ ' + esc(r.note) + '</p>' : '') +
-      '<button class="btn primary press" id="pkGo">' + I.play + 'Mulai ' + mins + ' menit</button>' +
+      '<button class="btn primary press" id="pkGo">' + I.play + L('Mulai ' + mins + ' menit', 'Start ' + mins + ' min') + '</button>' +
       (skipped.length < 1 ? '<button class="btn press" id="pkSkip">Lewati (sekali saja)</button>' : '<p class="muted" style="text-align:center;font-size:14px">Sudah melewati sekali. Mulai saja, 5 menit pertama yang paling berat 💪</p>');
     $('pkGo').onclick = function () { sheet(null); startFocus(t, mins); };
     if ($('pkSkip')) $('pkSkip').onclick = function () { skipped.push(t.id); buzz(); showPick(); };
@@ -1993,7 +2000,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     $('btnDo').innerHTML = mode === 'log' ? '✓ Simpan catatan' : I.play + 'Mulai timer';
     var r = roomOfPid(pid), sug = [];
     openTasks().filter(function (t) { return t.proyekId === pid; }).sort(function (a, b) { return score(b).s - score(a).s; }).slice(0, 4)
-      .forEach(function (t) { sug.push({ k: 't', id: t.id, judul: t.judul, sub: t.deadline ? fmtDL(t.deadline) : (t.durasi || 25) + ' mnt' }); });
+      .forEach(function (t) { sug.push({ k: 't', id: t.id, judul: t.judul, sub: t.deadline ? fmtDL(t.deadline) : (t.durasi || 25) + L(' mnt', ' min') }); });
     if (r) items(r).filter(function (it) { return ['video', 'lomba', 'bab', 'materi', 'amanah'].indexOf(it.jenis) >= 0 && !itemDone(it) && it.status !== 'ACC'; })
       .sort(function (a, b) { return (a.tanggal || '9').localeCompare(b.tanggal || '9'); }).slice(0, 4)
       .forEach(function (it) { sug.push({ k: 'i', id: it.id, judul: (it.jenis === 'bab' ? (it.kategori || 'Bab') + ' · ' : '') + it.judul, sub: (it.status || SCHEMA[it.jenis].label) + (it.tanggal ? ' · ' + fmtDL(it.tanggal) : '') }); });
@@ -2152,7 +2159,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     $('tkMultiHint').classList.toggle('hidden', !!t);
     $('tkTitle').value = t ? t.judul : '';
     chips('tkProj', ps.map(function (p) { return [p.id, '<span class="dot" style="background:' + esc(p.warna) + '"></span>' + esc(p.nama)]; }), defP);
-    chips('tkDur', DURS.map(function (d) { return [d, d + ' mnt']; }), t ? t.durasi : (preset && preset.durasi) || 25);
+    chips('tkDur', DURS.map(function (d) { return [d, d + L(' mnt', ' min')]; }), t ? t.durasi : (preset && preset.durasi) || 25);
     chips('tkEnergy', [['ringan', 'Ringan'], ['berat', 'Berat (butuh mikir)']], t ? t.energi : (preset && preset.energi) || 'berat');
     chips('tkTool', TOOLS, t ? t.alat : (preset && preset.alat) || 'laptop');
     $('tkDeadline').value = t ? t.deadline : '';
@@ -2261,6 +2268,218 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   $('slNew').onclick = function () { sheet(null); setTimeout(function () { openTask(null, { jadwal: slotAt }); }, 120); };
 
   /* ================= klik global ================= */
+  /* ================= bahasa (Inggris) =================
+     Teks tetap diterjemahkan saat tampil lewat kamus EN (kunci = teks Indonesia persis) + POLA (regex) untuk teks berisi angka/nama.
+     MutationObserver menerjemahkan setiap perubahan DOM. Tidak menyentuh <input>/<textarea> (isi data pengguna) dan nilai data-val.
+     Data di spreadsheet tetap bahasa Indonesia. Teks baru: tambahkan ke EN, atau pakai L(id, en) untuk teks yang dirangkai. */
+  var EN = {
+    // navigasi & umum
+    'Beranda': 'Home', 'Jadwal': 'Schedule', 'Proyek & Tugas': 'Projects & Tasks', 'Laporan': 'Report', 'Pengaturan': 'Settings', 'Ruang Fokus': 'Focus Rooms', 'Ruang fokus': 'Focus rooms', 'RUANG FOKUS': 'FOCUS ROOMS',
+    'Kaligrafi': 'Calligraphy', 'Tesis': 'Thesis', 'Pengabdian': 'Service', 'Editing Video': 'Video Editing', 'Pengabdian (Tugas Pribadi)': 'Service (Personal Tasks)', 'Editing Video (Motion Graphics)': 'Video Editing (Motion Graphics)',
+    'Khot · latihan & lomba': 'Khat · practice & competitions', 'Tugas pribadi & multimedia': 'Personal tasks & multimedia', 'Motion graphics': 'Motion graphics', 'Latihan & lomba': 'Practice & competitions',
+    'Aku lagi kosong': "I'm free", 'Aku tahu mau ngapain': 'I know what to do', 'Mulai timer atau catat kegiatan': 'Start a timer or log an activity', 'Pilihkan satu hal untukku': 'Pick one thing for me',
+    'Tugas baru': 'New task', 'Tugas': 'Task', 'Tambah': 'Add', 'Simpan': 'Save', 'Hapus': 'Delete', 'hapus': 'remove', 'Batal': 'Cancel', 'Buka': 'Open', 'Kembali': 'Back', 'Lanjut': 'Next', 'Mulai': 'Start', 'Status': 'Status',
+    'Hari ini': 'Today', 'Besok': 'Tomorrow', 'Semua': 'All', 'besok': 'tomorrow', 'hari ini': 'today', 'hari': 'days', 'mnt': 'min', 'sampai': 'until', 'Kamu luang': 'You are free for',
+    'Semoga harimu terarah.': 'Have a focused day.', 'Tidak ada agenda tersisa hari ini': 'No more events today', 'Tidak ada agenda besok': 'No events tomorrow', 'Agenda hari ini': "Today's agenda", 'Agenda besok': "Tomorrow's agenda",
+    'Lihat jadwal': 'See schedule', 'Lihat laporan': 'See report', 'Lihat semua': 'See all', 'Semua tugas terbuka': 'All open tasks',
+    'Belum tersambung ke Google Calendar. Buka ⚙︎ Pengaturan → Sambungkan.': 'Not connected to Google Calendar. Open ⚙︎ Settings → Connect.',
+    'Tenggat terdekat': 'Upcoming deadlines', 'Belum ada tenggat dekat.': 'No upcoming deadlines.', 'Performa fokus': 'Focus performance', '12 minggu': '12 weeks', 'Minggu ini': 'This week', 'Belum ada sesi fokus': 'No focus sessions yet', '▲ Mulai minggu ini': '▲ Started this week', 'Sedikit': 'Less', 'Banyak': 'More',
+    '3 hal terpenting': 'Top 3 things', 'Capek? Ganti scroll': 'Tired? Swap the scroll', 'Tugas ringan': 'Light task', 'Masih kosong ·': 'Still empty ·', 'cara mengisi': 'how to fill it',
+    // timer & pemilih
+    'Oke, ada waktu berapa lama?': 'Okay, how much time do you have?', 'Kondisimu sekarang': 'How do you feel?', 'Ada apa di dekatmu?': 'What do you have with you?', 'Pilihkan untukku': 'Pick for me',
+    '⚡ Segar': '⚡ Fresh', '😮‍💨 Capek': '😮‍💨 Tired', '💻 Laptop': '💻 Laptop', '✒️ Alat khot': '✒️ Khat tools', '📷 Kamera': '📷 Camera', '📱 Cuma HP': '📱 Phone only', '✋ Tidak butuh apa-apa': '✋ Nothing needed',
+    '1 jam': '1 hour', '1,5 jam': '1.5 hours', '2 jam': '2 hours', 'Kerjakan ini sekarang': 'Do this now', 'Lewati (sekali saja)': 'Skip (once only)', 'Tidak ada tugas yang cocok': 'No matching task', 'Tambah tugas': 'Add task', 'Ubah pilihan': 'Change options',
+    'Sudah melewati sekali. Mulai saja, 5 menit pertama yang paling berat 💪': 'Already skipped once. Just start — the first 5 minutes are the hardest 💪',
+    'Proyek utama': 'Main project', 'Dijadwalkan hari ini': 'Scheduled today', 'Pas saat segar': 'Good while fresh', 'Lewat deadline': 'Past deadline',
+    'Jeda': 'Pause', 'Berhenti': 'Stop', '✓ Selesai': '✓ Done', 'Selesai': 'Done', '+10 menit': '+10 min', 'Belum, simpan progres': 'Not yet, save progress', 'Waktu habis! Tugasnya sudah selesai?': "Time's up! Is the task done?",
+    'Dijeda. Lanjutkan kalau sudah siap.': 'Paused. Continue when you are ready.', 'Taruh HP menjauh. Kalau muncul pikiran lain, biarkan lewat dulu.': 'Put your phone away. If other thoughts come up, let them pass.',
+    // aku tahu mau ngapain
+    'Mau apa sekarang?': 'What now?', 'Mulai kegiatan sekarang': 'Start an activity now', 'Aku tahu mau ngapain — timer langsung jalan': 'I know what to do — the timer starts right away', 'Catat yang sudah dikerjakan': 'Log what you did', 'Supaya waktunya tetap terhitung': 'So the time still counts', 'Untuk dikerjakan nanti': 'To do later',
+    '▶ Mulai sekarang': '▶ Start now', '✓ Sudah kukerjakan': '✓ Already done', 'Untuk ruang / proyek': 'For room / project', 'Apa yang dikerjakan?': 'What are you working on?', 'Atau pilih yang sudah ada:': 'Or pick an existing one:',
+    'Mau berapa lama?': 'For how long?', 'Berapa lama tadi?': 'How long did it take?', 'Tanggal': 'Date', 'Statusnya?': 'Status?', 'Masih lanjut nanti': 'Will continue later', 'Mulai timer': 'Start timer', '✓ Simpan catatan': '✓ Save log', '✓ Catat': '✓ Log',
+    // tugas
+    'Ubah tugas': 'Edit task', '(satu baris = satu tugas)': '(one line = one task)', 'Proyek': 'Project', 'Perkiraan waktu': 'Estimated time', 'Berat atau ringan?': 'Heavy or light?', 'Ringan': 'Light', 'Berat': 'Heavy', 'Berat (butuh mikir)': 'Heavy (needs thinking)', 'Butuh apa?': 'What do you need?',
+    'Deadline (opsional)': 'Deadline (optional)', 'Ingatkan aku': 'Remind me', 'Ingatkan aku (kalau ada deadline)': 'Remind me (if there is a deadline)', 'Hari H': 'Due day', 'H-7': 'D-7', 'H-3': 'D-3', 'H-1': 'D-1', 'Jadwalkan ke kalender (opsional)': 'Schedule on calendar (optional)', 'Catatan (opsional)': 'Notes (optional)',
+    'Mulai sekarang': 'Start now', 'Hapus tugas': 'Delete task', 'Kalau diisi, tugas masuk ke kalender "Fokus" di Google Calendar-mu.': 'If filled in, the task goes to the "Fokus" calendar in your Google Calendar.', 'Mode coba: jadwal hanya tampil di aplikasi ini.': 'Trial mode: the schedule only shows in this app.',
+    'Pengingat butuh sambungan Google (⚙︎ Pengaturan → Sambungkan).': 'Reminders need a Google connection (⚙︎ Settings → Connect).', '📅 Masuk Google Calendar (notifikasi HP jam 07.00) + ✉️ email pagi.': '📅 Goes to Google Calendar (phone notification at 07:00) + ✉️ morning email.',
+    'Jadwalkan tugas': 'Schedule a task', '+ Tugas baru di jam ini': '+ New task at this time', 'Semua tugas sudah terjadwal. Buat tugas baru di jam ini.': 'All tasks are scheduled. Create a new task at this time.',
+    'Ketuk sekali lagi untuk menghapus': 'Tap again to delete', 'Ketuk sekali lagi untuk keluar': 'Tap again to sign out',
+    // jadwal
+    'Harian': 'Daily', 'Bulanan': 'Monthly', 'Sekarang': 'Now', 'Seharian': 'All day',
+    // proyek
+    'Berjalan': 'Ongoing', 'Selesai (7 hr)': 'Done (7 d)', 'Terlambat': 'Overdue', 'Daftar tugas': 'Task list', 'Aktif': 'Active', 'Arsip': 'Archived', 'Tampilkan yang sudah selesai': 'Show completed', 'Sembunyikan yang sudah selesai': 'Hide completed',
+    'Proyek baru': 'New project', 'Ubah proyek': 'Edit project', 'Nama proyek': 'Project name', 'Warna': 'Color', 'Prioritas': 'Priority', 'Utama': 'Main', 'Penting': 'Important', 'Kalau sempat': 'If there is time', 'Target selesai (opsional)': 'Target date (optional)', 'Keterangan singkat': 'Short description',
+    'Arsipkan proyek': 'Archive project', 'Aktifkan lagi': 'Reactivate', 'Lihat tugas proyek ini': "See this project's tasks", 'Tanpa target': 'No target date', 'Tugas selesai': 'Tasks done',
+    // laporan
+    'Menit fokus': 'Focus minutes', 'Menit fokus harian': 'Daily focus minutes', 'Per proyek': 'Per project', 'Konsistensi 12 minggu': '12-week consistency', 'Bulan ini': 'This month', 'Review mingguan:': 'Weekly review:',
+    'buka Claude dan ketik "review Fokus minggu ini". Claude membaca datamu lalu membantu menyusun langkah minggu depan.': 'open Claude and type "review Fokus this week". Claude reads your data and helps plan next week.',
+    // ruang
+    'Kerjakan 1 tugas': 'Do 1 task', 'Tenggat di ruang ini': 'Deadlines in this room', 'aktif bulan ini': 'active this month', 'hari aktif bulan ini ✎': 'active days this month ✎', 'progres bab': 'chapter progress', 'Target ✎': 'Target ✎',
+    'Perjalanan khot': 'Khat journey', 'Jejak pengembangan': 'Growth log', 'Latihan': 'Practice', 'Karya': 'Works', 'Karya terbaru': 'Latest works', 'Catatan latihan terakhir': 'Latest practice notes', 'Perlombaan': 'Competitions', 'Kurikulum': 'Curriculum', '🌱 Pengembangan': '🌱 Growth',
+    'total latihan tercatat': 'total practice logged', 'hari latihan bulan ini': 'practice days this month', 'karya selesai': 'works finished', 'lomba diikuti': 'competitions entered', 'karya lomba terkirim': 'competition works submitted', 'hari latihan dicatat': 'practice days logged', 'latihan bulan ini': 'practice this month',
+    'Batas': 'Deadline', 'Sisa': 'Left', 'Gaya': 'Style', 'Link web': 'Website', 'File': 'File', 'Proses pengerjaan': 'Progress', 'Nama lomba': 'Competition', 'Buka ↗': 'Open ↗', '+ tambahkan link': '+ add link', '+ lampirkan file': '+ attach file', 'Buka file': 'Open file', 'Buka link': 'Open link', 'Rencana mundur': 'Plan backwards', 'Tanggal belum diisi': 'Date not set', 'Batas sudah lewat': 'Deadline passed', '📷 ada foto': '📷 has photo',
+    'Perkembangan per bab': 'Progress per chapter', 'Catatan bimbingan': 'Supervision notes', 'Tahapan menuju lulus': 'Steps to graduation', 'Tanggal belum diatur': 'Date not set', 'bab ACC': 'chapters approved', 'menuju sidang': 'until defense', 'Belum diatur': 'Not set',
+    'Proyek multimedia': 'Multimedia projects', 'Amanah bertenggat': 'Duties with deadlines', 'Rutin & berjalan': 'Routine & ongoing', 'Tanpa deadline': 'No deadline', 'tugas terbuka': 'open tasks', 'video berjalan': 'videos in progress', 'kerja bulan ini': 'work this month',
+    'Skill motion graphics': 'Motion graphics skills', 'Progres belajar': 'Learning progress', 'Software': 'Software', 'Penunjang performa': 'Performance boosters', 'Jurnal latihan': 'Practice journal', 'skill mahir': 'skills advanced', 'materi selesai': 'courses finished',
+    'Belum ada tugas untuk ruang ini.': 'No tasks for this room yet.', 'Belum ada tahapan.': 'No steps yet.', 'Kosong. Tekan + untuk menambah tugas.': 'Empty. Tap + to add a task.',
+    // status & tahap (nilai data tetap Indonesia; hanya tampilan)
+    'Belum mulai': 'Not started', 'Belajar': 'Learning', 'Khatam kurikulum': 'Curriculum completed', 'Berijazah': 'Certified', 'Draf': 'Draft', 'Bimbingan': 'Supervision', 'Revisi': 'Revision', 'ACC': 'Approved', 'Belum': 'Not yet', 'Sedang': 'In progress',
+    'Ide': 'Idea', 'Naskah': 'Script', 'Syuting': 'Shooting', 'Tayang': 'Published', 'Rutin': 'Routine', 'Lancar': 'Fluent', 'Mahir': 'Advanced', 'Sering dipakai': 'Used often', 'Kadang': 'Sometimes', 'Sudah punya': 'Owned', 'Ingin punya': 'Want to have', 'Belum dikerjakan': 'Not done yet', 'Beres': 'Done',
+    'Lomba': 'Competition', 'Pesanan': 'Commission', 'Hadiah': 'Gift', 'Pribadi': 'Personal', 'Mengajar': 'Teaching', 'Kepanitiaan': 'Committee', 'Asrama': 'Dormitory', 'Lainnya': 'Other', 'Aset (musik, font, SFX)': 'Assets (music, fonts, SFX)',
+    'Daftar': 'Registered', 'Terkirim': 'Submitted', 'Pengumuman': 'Announcement', 'Sketsa': 'Sketch', 'Kirim': 'Submit', 'Hasil': 'Result', 'Kirim karya': 'Submit work', 'Menang 🏆': 'Won 🏆', 'Mengerjakan': 'Working', 'Rencana': 'Planned',
+    // editor item
+    'Nama khot': 'Script name', 'Nama Arab': 'Arabic name', 'Tahap perjalanan': 'Journey stage', 'Progres kurikulum (diisi saat masih Belajar)': 'Curriculum progress (while still Learning)', 'Sampai mana / catatan perjalanan': 'Where you are / journey notes', 'Tanggal khatam / ijazah (opsional)': 'Completion / certificate date (optional)', 'Link kurikulum / referensi (opsional)': 'Curriculum / reference link (optional)',
+    'Yang dilatih': 'What you practiced', 'Lama latihan (menit)': 'Practice length (minutes)', 'Judul / teks karya': 'Title / text of the work', 'Tanggal selesai': 'Date finished', 'Untuk': 'For', 'Foto karya (opsional)': 'Photo of the work (optional)', 'Link foto / postingan (opsional)': 'Photo / post link (optional)', 'Catatan': 'Notes',
+    'Target hari aktif per bulan (latihan / kerja)': 'Target active days per month (practice / work)', 'Batas kirim / tanggal lomba': 'Submission / competition date', 'Gaya yang dilombakan': 'Style in competition', 'Link web lomba': 'Competition website', 'File lampiran (panduan, formulir, karya — PDF/Word/gambar)': 'Attachment (guide, form, work — PDF/Word/image)',
+    'Label': 'Label', 'Judul bab': 'Chapter title', 'Progres': 'Progress', 'Sampai mana? Apa yang masih kurang?': 'How far? What is still missing?', 'Link file bab (Google Docs/Drive)': 'Chapter file link (Google Docs/Drive)', 'Atau unggah file bab': 'Or upload the chapter file',
+    'Tahapan': 'Step', 'Tanggal / target': 'Date / target', 'Tanggal bimbingan': 'Supervision date', 'Topik / bab': 'Topic / chapter', 'Masukan dosen pembimbing': "Supervisor's feedback", 'Tindak lanjut': 'Follow-up', 'Link (opsional)': 'Link (optional)',
+    'Judul video': 'Video title', 'Untuk acara / bagian': 'For event / section', 'Tahap': 'Stage', 'Deadline': 'Deadline', 'Link file / Drive': 'File / Drive link', 'Amanah / tugas': 'Duty / task', 'Kategori': 'Category', 'Keterangan': 'Details',
+    'Skill': 'Skill', 'Tingkat penguasaan': 'Mastery level', 'Catatan latihan': 'Practice notes', 'Tutorial / referensi': 'Tutorial / reference', 'Penguasaan': 'Mastery', 'Pemakaian': 'Usage', 'Materi / kursus / tutorial': 'Course / tutorial', 'Link': 'Link', 'Jenis': 'Type',
+    'Pilih file (maks. 10 MB) — disimpan di Google Drive': 'Choose a file (max 10 MB) — saved to Google Drive', 'Unggah file butuh sambungan Google. Untuk sekarang tempel link saja.': 'Uploading needs a Google connection. For now, paste a link.', 'Ganti file': 'Replace file', 'Gagal mengunggah. Coba lagi': 'Upload failed. Try again', 'File terlampir': 'Attached file',
+    'Catat latihan ini? (boleh dilewati)': 'Log this practice? (optional)',
+    // pengaturan
+    'Nama panggilan': 'Nickname', 'Bahasa · Language': 'Language · Bahasa', 'Tampilan': 'Appearance', '🌗 Ikut sistem': '🌗 Follow system', '☀️ Terang': '☀️ Light', '🌙 Gelap': '🌙 Dark', 'Bahasa': 'Language', 'Mode:': 'Mode:', 'Coba (data di perangkat ini)': 'Trial (data on this device)', 'Tersambung ke Google Sheets & Kalender': 'Connected to Google Sheets & Calendar',
+    'Sambungkan supaya data aman, jadwal Google Calendar tampil, dan Claude bisa membantu.': 'Connect so your data is safe, your Google Calendar shows, and Claude can help.', '🔒 Keamanan': '🔒 Security', '🔔 Pengingat & email': '🔔 Reminders & email',
+    '⟳ Muat ulang data & kalender': '⟳ Reload data & calendar', 'Suara: Nyala': 'Sound: On', 'Suara: Mati': 'Sound: Off', 'Simpan cadangan (JSON)': 'Save backup (JSON)', 'Sambungkan ke Google Sheets & Kalender': 'Connect to Google Sheets & Calendar', 'Keluar dan hapus data di perangkat ini': 'Sign out and delete data on this device',
+    'Langsung': 'Immediately', '1 menit': '1 minute', '5 menit': '5 minutes', '15 menit': '15 minutes', 'Sebentar…': 'One moment…',
+    // setup & kunci
+    'Waktu kosong? Tekan satu tombol, kerjakan satu hal. Tidak perlu bingung memilih.': 'Free time? Press one button, do one thing. No more deciding.', 'Data tersimpan di spreadsheet "Fokus", jadwal diambil dari Google Calendar-mu, dan semuanya bisa dibaca Claude.': 'Data is stored in the "Fokus" spreadsheet, your schedule comes from Google Calendar, and Claude can read it all.',
+    'Alamat Apps Script (…/exec)': 'Apps Script address (…/exec)', 'Kode rahasia': 'Secret code', 'Sambungkan': 'Connect', 'Menyambungkan…': 'Connecting…', 'Coba dulu tanpa sambungan': 'Try without connecting', 'Mode coba menyimpan data di perangkat ini saja, tanpa Google Calendar.': 'Trial mode keeps data on this device only, without Google Calendar.',
+    'Alamat harus berakhiran /exec dari Apps Script.': 'The address must end with /exec from Apps Script.', 'Isi kode rahasia.': 'Enter the secret code.', 'Pakai kode rahasia': 'Use the secret code', 'Buka dengan kode': 'Open with code', 'Aplikasi terkunci': 'App locked',
+    'Belum berhasil, coba lagi.': 'Not yet, try again.', 'Gagal 3 kali. Pakai kode rahasia saja.': 'Failed 3 times. Use the secret code instead.', 'Kode belum cocok.': 'Code does not match.', 'Salah 5 kali. Tunggu 30 detik.': 'Wrong 5 times. Wait 30 seconds.', 'Passkey belum ada di perangkat ini. Pakai kode rahasia.': 'No passkey on this device yet. Use the secret code.',
+    // toast
+    'Tersimpan': 'Saved', 'Dihapus': 'Deleted', 'Tugas dihapus': 'Task deleted', 'Proyek tersimpan': 'Project saved', 'Proyek aktif lagi': 'Project reactivated', 'Proyek diarsipkan': 'Project archived', 'Buat proyek dulu': 'Create a project first', 'Isi nama proyek': 'Enter a project name', 'Isi juga jam mulainya': 'Also fill in the start time',
+    'Tulis dulu tugasnya': 'Write the task first', 'Tulis dulu kegiatannya': 'Write the activity first', 'Pilih ruang / proyeknya dulu': 'Pick a room / project first', '✓ Selesai, mantap!': '✓ Done, great job!', 'Data dimuat ulang': 'Data reloaded', 'Jadwal dimuat ulang': 'Schedule reloaded', 'Belum tersinkron, nanti dicoba lagi': 'Not synced yet, will retry',
+    'Data mode coba dipindahkan ke spreadsheet': 'Trial data moved to the spreadsheet', 'File terlalu besar (maks. 10 MB)': 'File too large (max 10 MB)', 'File terunggah ke Google Drive': 'File uploaded to Google Drive', 'Isi dulu deadline-nya, lalu tekan Rencana mundur lagi': 'Set the deadline first, then tap Plan backwards again',
+    'Semua tahap sudah punya tugas': 'Every stage already has a task', 'Setelan email tersimpan': 'Email settings saved', 'Tersimpan. Pengingat aktif setelah Code.gs diperbarui': 'Saved. Reminders work after Code.gs is updated', '📅 Masuk ke Google Calendar': '📅 Added to Google Calendar', '📅 Tenggat masuk Google Calendar': '📅 Deadline added to Google Calendar', 'Kunci dimatikan': 'Lock turned off',
+    // label aria
+    'Tambah tugas': 'Add task', 'Tandai selesai': 'Mark done', 'Atur target': 'Set target', 'Atur target bulanan': 'Set monthly target', 'Penjelasan': 'Explanation', 'Minggu lalu': 'Previous week', 'Minggu depan': 'Next week', 'Bulan lalu': 'Previous month', 'Bulan depan': 'Next month', 'Muat ulang': 'Reload', 'warna': 'color',
+    // placeholder
+    'Contoh: Tulis 300 kata subbab 2.3 tentang reinforcement': 'Example: Write 300 words for subsection 2.3 on reinforcement', 'Contoh: edit pembuka Video PG': 'Example: edit the PG video intro', 'Link, halaman, dll.': 'Link, page, etc.', 'Contoh: Tesis': 'Example: Thesis', 'Contoh: Skinner vs Al-Ghazali': 'Example: Skinner vs Al-Ghazali',
+    'Contoh: Basmalah, Ayat Kursi': 'Example: Basmalah, Ayat Kursi', 'Contoh: Video PG, profil pondok': 'Example: PG video, school profile', 'Contoh: buku 2 hal. 18 · atau: ijazah digabung dengan Diwany Jaly': 'Example: book 2 p. 18 · or: certificate combined with Diwany Jaly', 'Contoh: setiap Senin–Kamis jam 2': 'Example: every Monday–Thursday at 2',
+    'Contoh: subbab 2.1–2.3 selesai, 2.4 riyadhah al-nafs belum': 'Example: 2.1–2.3 done, 2.4 riyadhah al-nafs not yet', 'Apa yang dilatih, apa yang diperbaiki, masukan ustadz…': "What you practiced, what to fix, teacher's feedback…", 'Revisi dari atasan, durasi, format, dll.': 'Revisions from supervisor, length, format, etc.',
+    'Shortcut favorit, versi, dll.': 'Favorite shortcuts, version, etc.', 'Teks/ayat yang ditulis, ukuran kertas, hadiah, hasil pengumuman, dll.': 'Text/verse written, paper size, prize, results, etc.', 'Tulis poin-poin revisi di sini': 'Write the revision points here', 'contoh: رقعة': 'example: رقعة',
+    // penjelasan ⓘ & petunjuk
+    'Semua tenggat <b>2 bulan ke depan</b> dari keempat ruang (lomba, video, amanah, tahapan tesis) dan tugas berdeadline. Angka = sisa hari. <b>Merah</b> ≤ 3 hari, <b>kuning</b> ≤ 7 hari, <b>hijau</b> masih lama. Ketuk kartu untuk membukanya.': 'All deadlines in the <b>next 2 months</b> from the four rooms (competitions, videos, duties, thesis steps) and tasks with a deadline. Number = days left. <b>Red</b> ≤ 3 days, <b>yellow</b> ≤ 7 days, <b>green</b> plenty of time. Tap a card to open it.',
+    'Setiap kotak = satu hari dalam 12 minggu terakhir. Makin terang, makin banyak menit fokus tercatat (dari timer atau ✓ Catat).': 'Each square = one day in the last 12 weeks. The brighter, the more focus minutes logged (from the timer or ✓ Log).',
+    'Angka = <b>hari aktif bulan ini / target</b> (Tesis: rata-rata progres bab). Hari aktif dihitung dari sesi fokus atau catatan latihan di ruang itu.': 'Number = <b>active days this month / target</b> (Thesis: average chapter progress). An active day is any day with a focus session or practice log in that room.',
+    'Kalau hari ini cuma sempat 3 hal, ini dia — dipilih otomatis dari <b>prioritas proyek</b> dan <b>deadline terdekat</b>. Diambil dari daftar <b>tugas</b>; isi Ruang Fokus (lomba, video, bab) bisa diubah jadi tugas lewat <b>Rencana mundur</b>.': 'If you only get 3 things done today, make it these — picked automatically by <b>project priority</b> and <b>nearest deadline</b>. Taken from your <b>task</b> list; Focus Room items (competitions, videos, chapters) can become tasks via <b>Plan backwards</b>.',
+    'Tugas <b>ringan ≤ 15 menit</b>. Saat capek dan tangan mulai ingin membuka media sosial, kerjakan salah satu ini.': '<b>Light tasks ≤ 15 minutes</b>. When you are tired and your hand reaches for social media, do one of these instead.',
+    'Amanah yang punya tanggal (kepanitiaan, laporan, acara) akan muncul di sini lengkap dengan cincin hitung mundur.': 'Duties with a date (committees, reports, events) show up here with a countdown ring.',
+    'Belum ada catatan latihan. Setiap selesai timer fokus di ruang ini, aplikasi akan menawarkan untuk mencatatnya. Bisa juga lewat tombol "+ Latihan".': 'No practice logs yet. After each focus timer in this room, the app offers to log it. You can also use the "+ Practice" button.',
+    'Belum ada lomba. Tambahkan nama lomba, link web, file lampiran, lalu ikuti prosesnya: Sketching → Tashih → Tanfidz → Tartish.': 'No competitions yet. Add the name, website and attachment, then follow the process: Sketching → Tashih → Tanfidz → Tartish.',
+    'Catat amanah rutin tanpa tenggat: mengajar, asrama, piket, dan urusan pribadi.': 'Log routine duties without deadlines: teaching, dormitory, shifts, and personal matters.', 'Catat latihan editing di sini, atau otomatis setelah timer fokus di ruang ini selesai.': 'Log editing practice here, or automatically after a focus timer in this room.',
+    'Catat masukan dosen pembimbing setiap selesai bimbingan, supaya revisi tidak terlupa.': "Write down your supervisor's feedback after each session so no revision is forgotten.", 'Contoh: SSD eksternal, plugin, preset LUT, template, musik & SFX, font.': 'Examples: external SSD, plugins, LUT presets, templates, music & SFX, fonts.',
+    'Tambahkan kursus atau tutorial yang sedang kamu ikuti, lengkap dengan link-nya.': 'Add the courses or tutorials you are following, with their links.', 'Tambahkan video yang sedang dikerjakan (misalnya Video PG), isi deadline-nya, lalu tekan <b>Rencana mundur</b> supaya tiap tahap jadi tugas.': 'Add the videos you are working on (e.g. the PG video), set the deadline, then tap <b>Plan backwards</b> so each stage becomes a task.'
+  };
+  var SCHEMA_EN = { 'jenis khot': 'script style', 'catatan latihan': 'practice log', 'karya': 'work', 'target bulanan': 'monthly target', 'lomba': 'competition', 'bab': 'chapter', 'tahapan': 'step', 'catatan bimbingan': 'supervision note', 'proyek video': 'video project', 'amanah': 'duty', 'skill': 'skill', 'software': 'software', 'materi belajar': 'course', 'penunjang': 'booster', 'tugas': 'task' };
+  function trS(s) {
+    if (LANG !== 'en' || !s) return s;
+    if (Object.prototype.hasOwnProperty.call(EN, s)) return EN[s];
+    if (Object.prototype.hasOwnProperty.call(SCHEMA_EN, s)) return SCHEMA_EN[s];
+    for (var i = 0; i < POLA.length; i++) { var m = s.match(POLA[i][0]); if (m) return POLA[i][1].apply(null, m); }
+    if (s.indexOf(' · ') > 0) { var parts = s.split(' · '), out = parts.map(function (p) { return isUserText(p) ? p : trS(p); }); if (out.join(' · ') !== s) return out.join(' · '); }
+    return s;
+  }
+  /* teks milik pengguna (judul & catatan tugas/item, judul acara kalender) tidak boleh ikut diterjemahkan */
+  var userTxt = null, userTxtAt = 0;
+  function isUserText(s) {
+    if (!userTxt || Date.now() - userTxtAt > 800) {
+      userTxt = {}; userTxtAt = Date.now();
+      var add = function (v) { if (v) userTxt[String(v).trim()] = 1; };
+      (state.Tugas || []).forEach(function (t) { add(t.judul); add(t.catatan); });
+      (state.Item || []).forEach(function (i) { add(i.judul); add(i.catatan); });
+      (cal || []).forEach(function (e) { add(e.judul); });
+    }
+    return userTxt[s] === 1;
+  }
+  var POLA = [
+    [/^(\d+) mnt$/, function (_, a) { return a + ' min'; }],
+    [/^Luang (.+) sampai malam$/, function (_, a) { return 'Free ' + a + ' until tonight'; }],
+    [/^Luang (.+) sampai (.+)$/, function (_, a, b) { return 'Free ' + a + ' until ' + b; }],
+    [/^Luang (.+)$/, function (_, a) { return 'Free ' + a; }],
+    [/^Sedang: (.+)$/, function (_, a) { return 'Now: ' + a; }],
+    [/^Sedang ada jadwal$/, function () { return 'Busy now'; }],
+    [/^Selamat (pagi|siang|sore|malam), (.+)$/, function (_, a, b) { return greet() + ', ' + b; }],
+    [/^(\d+) dalam 2 bulan$/, function (_, a) { return a + ' in 2 months'; }],
+    [/^(\d+) minggu$/, function (_, a) { return a + ' weeks'; }],
+    [/^(\d+) hari$/, function (_, a) { return a + ' days'; }],
+    [/^(\d+\/\d+) hari$/, function (_, a) { return a + ' days'; }],
+    [/^(\d+\/\d+|\d+) tugas$/, function (_, a) { return a + ' tasks'; }],
+    [/^(\d+) agenda$/, function (_, a) { return a + (a === '1' ? ' event' : ' events'); }],
+    [/^(\d+) khatam$/, function (_, a) { return a + ' completed'; }],
+    [/^(\d+) berijazah$/, function (_, a) { return a + ' certified'; }],
+    [/^dari (\d+) khot$/, function (_, a) { return 'of ' + a + ' scripts'; }],
+    [/^(\d+)% dikuasai$/, function (_, a) { return a + '% mastered'; }],
+    [/^(\d.*) latihan$/, function (_, a) { return a + ' practice'; }],
+    [/^(\d+) karya$/, function (_, a) { return a + ' works'; }],
+    [/^(\d+) · (Utama|Penting|Kalau sempat)$/, function (_, a, b) { return a + ' · ' + EN[b]; }],
+    [/^Hari ini (\d\d\.\d\d)$/, function (_, a) { return 'Today ' + a; }],
+    [/^Jadwalkan jam (.+)$/, function (_, a) { return 'Schedule at ' + a; }],
+    [/^Mulai (\d+) menit$/, function (_, a) { return 'Start ' + a + ' min'; }],
+    [/^Muat di (\d+) menit$/, function (_, a) { return 'Fits in ' + a + ' min'; }],
+    [/^Deadline (.+)$/, function (_, a) { return 'Due ' + trS(a); }],
+    [/^Lanjut ke (.+)$/, function (_, a) { return 'Next: ' + trS(a); }],
+    [/^→ (.+)$/, function (_, a) { return '→ ' + trS(a); }],
+    [/^Tugas (Kaligrafi|Tesis|Pengabdian|Editing Video)$/, function (_, a) { return EN[a] + ' tasks'; }],
+    [/^Target (Kaligrafi|Tesis|Pengabdian|Editing Video)$/, function (_, a) { return EN[a] + ' target'; }],
+    [/^(Tambah|Ubah|Catat) (.+)$/, function (_, a, b) { return (a === 'Tambah' ? 'Add ' : a === 'Ubah' ? 'Edit ' : 'Log ') + (SCHEMA_EN[b] || b); }],
+    [/^Terakhir latihan: (.+)$/, function (_, a) { return 'Last practice: ' + a; }],
+    [/^▸ (.+) \((\d+)\)$/, function (_, a, b) { return '▸ ' + ({ 'Sudah tayang': 'Published', 'Amanah selesai': 'Finished duties' }[a] || a) + ' (' + b + ')'; }],
+    [/^🔥 (\d+) hari beruntun$/, function (_, a) { return '🔥 ' + a + '-day streak'; }],
+    [/^([▲▼]) ([+-]?\d+)% dari minggu lalu$/, function (_, a, b) { return a + ' ' + b + '% vs last week'; }],
+    [/^(\d{4}-\d\d-\d\d): (\d+) mnt$/, function (_, a, b) { return a + ': ' + b + ' min'; }],
+    [/^⏳ (.+)$/, function (_, a) { return '⏳ ' + trS(a); }],
+    [/^Progres tersimpan: (\d+) menit$/, function (_, a) { return 'Progress saved: ' + a + ' min'; }],
+    [/^🎉 Selesai! \+(\d+) menit fokus$/, function (_, a) { return '🎉 Done! +' + a + ' focus min'; }],
+    [/^✓ Tercatat: (.+?)( hari ini)?$/, function (_, a, b) { return '✓ Logged: ' + a + (b ? ' today' : ''); }],
+    [/^🗓 (\d+) tugas dibuat: (.+)$/, function (_, a, b) { return '🗓 ' + a + ' tasks created: ' + b; }],
+    [/^(\d+) tugas ditambahkan$/, function (_, a) { return a + (a === '1' ? ' task added' : ' tasks added'); }],
+    [/^(Proses|Tahap): (.+)$/, function (_, a, b) { return 'Stage: ' + trS(b); }],
+    [/^Belum ada tugas di (.+)\. Tambahkan dulu ya$/, function (_, a) { return 'No tasks in ' + trS(a) + ' yet. Add one first'; }],
+    [/^Isi dulu (.+)$/, function (_, a) { return 'Fill in ' + (trS(a.charAt(0).toUpperCase() + a.slice(1)) || a).toLowerCase(); }],
+    [/^Tersimpan, tapi kalender gagal: (.+)$/, function (_, a) { return 'Saved, but the calendar failed: ' + a; }],
+    [/^Gagal (memuat|mengirim|mengaktifkan)?:? ?(.+)$/, function (_, a, b) { return 'Failed: ' + b; }],
+    [/^Kunci (.+) aktif 🔒$/, function (_, a) { return a + ' lock on 🔒'; }],
+    [/^Mengunggah (.+)…$/, function (_, a) { return 'Uploading ' + a + '…'; }],
+    [/^Sinkron terakhir: (.+)$/, function (_, a) { return 'Last sync: ' + a.replace(' perubahan menunggu', ' changes waiting').replace('Kalender:', 'Calendar:'); }],
+    [/^Terlalu banyak salah\. Tunggu (\d+) detik lagi\.$/, function (_, a) { return 'Too many wrong attempts. Wait ' + a + ' more seconds.'; }],
+    [/^Buka dengan (.+)$/, function (_, a) { return 'Open with ' + a; }],
+    [/^(.+) bermasalah\? Daftarkan ulang di Pengaturan → Keamanan$/, function (_, a) { return a + ' not working? Re-register in Settings → Security'; }]
+  ];
+  var trDone = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function trNode(n) {
+    var v = n.nodeValue; if (!v || !/[A-Za-z]/.test(v)) return;
+    if (trDone && trDone.get(n) === v) return;
+    var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.nodeName) || (p.closest && p.closest('[data-raw]'))) return;
+    // chip, badge status, label, judul bagian & tombol selalu teks aplikasi → boleh diterjemahkan walau sama dengan judul milik pengguna
+    var appUi = p.closest && p.closest('.chip,.st,.steplbl,label,.sec,.lnk,.btn,.pill,.addlink,#sideNav,#navPill,.rs,.trk,.tglrow');
+    var t = v.trim(), out = !appUi && isUserText(t) ? t : trS(t);
+    if (out !== t) { v = v.replace(t, out); n.nodeValue = v; }
+    if (trDone) trDone.set(n, v);
+  }
+  var TR_ATTR = ['placeholder', 'aria-label', 'title'];
+  function trEl(el) {
+    TR_ATTR.forEach(function (a) { var v = el.getAttribute && el.getAttribute(a); if (v) { var o = trS(v); if (o !== v) el.setAttribute(a, o); } });
+  }
+  function trTree(root) {
+    if (LANG !== 'en' || !root) return;
+    if (root.nodeType === 3) { trNode(root); return; }
+    if (root.nodeType !== 1) return;
+    trEl(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) trNode(n);
+    root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trEl);
+  }
+  if (LANG === 'en') {
+    trTree(document.body);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.type === 'characterData') trNode(m.target);
+        else if (m.type === 'attributes') trEl(m.target);
+        else m.addedNodes.forEach(trTree);
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTR });
+  }
   /* gelembung penjelasan untuk tombol ⓘ / "cara mengisi" */
   var popFor = null;
   function hidePop() { if (!popFor) return; popFor.classList.remove('on'); popFor = null; $('pop').classList.remove('on'); }
@@ -2268,7 +2487,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if (popFor === btn) { hidePop(); return; }
     hidePop();
     var p = $('pop'), r = btn.getBoundingClientRect(), w = Math.min(300, innerWidth - 24);
-    p.innerHTML = btn.dataset.info; p.style.width = w + 'px';
+    p.innerHTML = trS(btn.dataset.info); p.style.width = w + 'px';
     var left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)), top = r.bottom + 10, h = p.offsetHeight;
     if (top + h > innerHeight - 12) top = Math.max(12, r.top - h - 10);
     p.style.left = left + 'px'; p.style.top = top + 'px';
@@ -2445,14 +2664,14 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
 
   function renderSec() {
     var box = $('secBody');
-    if (cfg.mode !== 'remote') { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">Sambungkan ke Google Sheets dulu untuk memakai kunci ' + bioName + '.</p>'; return; }
+    if (cfg.mode !== 'remote') { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">' + L('Sambungkan ke Google Sheets dulu untuk memakai kunci ', 'Connect to Google Sheets first to use the lock with ') + bioName + '.</p>'; return; }
     checkBio().then(function (ok) {
-      if (!ok) { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">Perangkat ini tidak mendukung kunci ' + bioName + '.</p>'; return; }
+      if (!ok) { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">' + L('Perangkat ini tidak mendukung kunci ', 'This device does not support locking with ') + bioName + '.</p>'; return; }
       var on = lockOn();
-      box.innerHTML = '<div class="tglrow"><span>Kunci dengan ' + bioName + '</span><button class="tgl' + (on ? ' on' : '') + '" id="secTgl" role="switch" aria-checked="' + on + '" aria-label="Kunci dengan ' + bioName + '"></button></div>' +
-        (on ? '<label class="f">Kunci lagi setelah ditinggal</label><div class="chips" id="secAfter"></div>' +
-          '<button class="btn press" id="secRe" style="margin-top:12px">Daftarkan ulang ' + bioName + '</button>' : '') +
-        '<p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.45">Passkey disimpan di ' + (isIOS ? 'iCloud Keychain' : 'Windows Hello / pengelola sandi') + ' perangkat ini saja. Perangkat lain harus mengaktifkannya sendiri. Kalau ' + bioName + ' gagal, aplikasi tetap bisa dibuka dengan kode rahasia.</p>';
+      box.innerHTML = '<div class="tglrow"><span>' + L('Kunci dengan ', 'Lock with ') + bioName + '</span><button class="tgl' + (on ? ' on' : '') + '" id="secTgl" role="switch" aria-checked="' + on + '" aria-label="' + L('Kunci dengan ', 'Lock with ') + bioName + '"></button></div>' +
+        (on ? '<label class="f">' + L('Kunci lagi setelah ditinggal', 'Lock again after leaving') + '</label><div class="chips" id="secAfter"></div>' +
+          '<button class="btn press" id="secRe" style="margin-top:12px">' + L('Daftarkan ulang ', 'Re-register ') + bioName + '</button>' : '') +
+        '<p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.45">' + L('Passkey disimpan di ' + (isIOS ? 'iCloud Keychain' : 'Windows Hello / pengelola sandi') + ' perangkat ini saja. Perangkat lain harus mengaktifkannya sendiri. Kalau ' + bioName + ' gagal, aplikasi tetap bisa dibuka dengan kode rahasia.', 'The passkey is stored in ' + (isIOS ? 'iCloud Keychain' : 'Windows Hello / your password manager') + ' on this device only. Other devices must turn it on themselves. If ' + bioName + ' fails, the app can still be opened with the secret code.') + '</p>';
       if (on) chips('secAfter', LOCK_AFTER, String(lockAfter()));
     });
   }
@@ -2481,21 +2700,21 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   function notifP(t) { return '<p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.45">' + t + '</p>'; }
   function renderNotif(msg) {
     var box = $('notifBody');
-    if (cfg.mode !== 'remote') { box.innerHTML = notifP('Sambungkan ke Google Sheets dulu. Setelah itu tenggat masuk Google Calendar dan pengingat dikirim ke Gmail-mu.'); return; }
+    if (cfg.mode !== 'remote') { box.innerHTML = notifP(L('Sambungkan ke Google Sheets dulu. Setelah itu tenggat masuk Google Calendar dan pengingat dikirim ke Gmail-mu.', 'Connect to Google Sheets first. Then deadlines go to Google Calendar and reminders are sent to your Gmail.')); return; }
     if (!notif) {
-      box.innerHTML = notifP('Memuat…');
+      box.innerHTML = notifP(L('Memuat…', 'Loading…'));
       api('notif', []).then(function (n) { notif = n; renderNotif(); }).catch(function (e) {
-        box.innerHTML = notifP(/tidak dikenal/i.test(e.message) ? '⚠️ Backend belum diperbarui. Tempel <b>Code.gs</b> versi baru di Apps Script, jalankan <b>setupAwal</b>, lalu <b>Terapkan → Kelola deployment → Versi baru</b> (lihat PANDUAN.md).' : 'Gagal memuat: ' + esc(e.message));
+        box.innerHTML = notifP(/tidak dikenal/i.test(e.message) ? L('⚠️ Backend belum diperbarui. Tempel <b>Code.gs</b> versi baru di Apps Script, jalankan <b>setupAwal</b>, lalu <b>Terapkan → Kelola deployment → Versi baru</b> (lihat PANDUAN.md).', '⚠️ The backend is not updated yet. Paste the new <b>Code.gs</b> into Apps Script, run <b>setupAwal</b>, then <b>Deploy → Manage deployments → New version</b> (see PANDUAN.md).') : L('Gagal memuat: ', 'Failed to load: ') + esc(e.message));
       });
       return;
     }
     var row = function (k, label, sub) { return '<div class="tglrow"><span>' + label + '<br><small class="muted" style="font-weight:500">' + sub + '</small></span><button class="tgl' + (notif[k] ? ' on' : '') + '" data-ntf="' + k + '" role="switch" aria-checked="' + !!notif[k] + '" aria-label="' + label + '"></button></div>'; };
-    box.innerHTML = row('pagi', 'Ringkasan pagi', 'Setiap hari ±05.30: agenda, 3 hal terpenting, tenggat dekat') +
-      row('mingguan', 'Review mingguan', 'Kamis ±20.00: waktu fokus per proyek, yang selesai, yang terlambat') +
-      notifP('Pengingat tenggat (H-7, H-3, H-1, Hari H) <b>selalu</b> dikirim sesuai pilihan di tiap lomba/video/amanah/tugas. Dikirim ke <b>' + esc(notif.email || 'akun Google-mu') + '</b>.' +
-        (notif.pemicu ? '' : '<br>⚠️ Pemicu otomatis belum terpasang: jalankan <b>setupAwal</b> sekali di Apps Script.')) +
+    box.innerHTML = row('pagi', L('Ringkasan pagi', 'Morning summary'), L('Setiap hari ±05.30: agenda, 3 hal terpenting, tenggat dekat', 'Daily at ~05:30: agenda, top 3 things, upcoming deadlines')) +
+      row('mingguan', L('Review mingguan', 'Weekly review'), L('Kamis ±20.00: waktu fokus per proyek, yang selesai, yang terlambat', 'Thursday ~20:00: focus time per project, what got done, what is late')) +
+      notifP(L('Pengingat tenggat (H-7, H-3, H-1, Hari H) <b>selalu</b> dikirim sesuai pilihan di tiap lomba/video/amanah/tugas. Dikirim ke <b>', 'Deadline reminders (D-7, D-3, D-1, due day) are <b>always</b> sent according to each competition/video/duty/task. Sent to <b>') + esc(notif.email || L('akun Google-mu', 'your Google account')) + '</b>.' +
+        (notif.pemicu ? '' : L('<br>⚠️ Pemicu otomatis belum terpasang: jalankan <b>setupAwal</b> sekali di Apps Script.', '<br>⚠️ Automatic triggers are not installed: run <b>setupAwal</b> once in Apps Script.'))) +
       (msg ? notifP(msg) : '') +
-      '<div class="row2" style="margin-top:4px"><button class="btn press" data-ntfact="test">✉️ Kirim email uji</button><button class="btn press" data-ntfact="sync">📅 Sinkronkan tenggat</button></div>';
+      '<div class="row2" style="margin-top:4px"><button class="btn press" data-ntfact="test">✉️ ' + L('Kirim email uji', 'Send test email') + '</button><button class="btn press" data-ntfact="sync">📅 ' + L('Sinkronkan tenggat', 'Sync deadlines') + '</button></div>';
   }
   $('notifBody').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ntf]'), a = e.target.closest('[data-ntfact]'); if (!b && !a) return; buzz();
@@ -2505,8 +2724,8 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
       return;
     }
     a.disabled = true; a.textContent = 'Sebentar…';
-    if (a.dataset.ntfact === 'test') api('testEmail', []).then(function (r) { renderNotif('✓ Email uji terkirim ke ' + esc(r.ke || 'Gmail-mu') + '. Cek kotak masuk (atau folder Promosi/Spam).'); }).catch(function (er) { renderNotif('Gagal mengirim: ' + esc(er.message)); });
-    else flush().then(function () { return api('syncDeadlines', []); }).then(function (r) { renderNotif('✓ Kalender rapi: ' + r.dibuat + ' dibuat, ' + r.diperbarui + ' diperbarui, ' + r.dihapus + ' dihapus.'); return load(); }).catch(function (er) { renderNotif('Gagal: ' + esc(er.message)); });
+    if (a.dataset.ntfact === 'test') api('testEmail', []).then(function (r) { renderNotif(L('✓ Email uji terkirim ke ', '✓ Test email sent to ') + esc(r.ke || 'Gmail') + L('. Cek kotak masuk (atau folder Promosi/Spam).', '. Check your inbox (or the Promotions/Spam folder).')); }).catch(function (er) { renderNotif('Gagal mengirim: ' + esc(er.message)); });
+    else flush().then(function () { return api('syncDeadlines', []); }).then(function (r) { renderNotif(L('✓ Kalender rapi: ' + r.dibuat + ' dibuat, ' + r.diperbarui + ' diperbarui, ' + r.dihapus + ' dihapus.', '✓ Calendar tidy: ' + r.dibuat + ' created, ' + r.diperbarui + ' updated, ' + r.dihapus + ' removed.')); return load(); }).catch(function (er) { renderNotif('Gagal: ' + esc(er.message)); });
   });
 
   /* ---- tampilan terang / gelap (fk_theme; dipasang oleh skrip di <head>) ---- */
@@ -2519,13 +2738,22 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     clearTimeout(root._tt); root._tt = setTimeout(function () { root.classList.remove('theming'); }, 600);
   });
 
+  /* ---- bahasa: simpan lalu muat ulang supaya semua teks & tanggal ikut berganti ---- */
+  bindChips('setLang', false);
+  $('setLang').addEventListener('click', function (e) {
+    var c = e.target.closest('.chip'); if (!c || c.dataset.val === LANG) return;
+    ls('fk_lang', c.dataset.val === 'en' ? 'en' : null);
+    setTimeout(function () { location.reload(); }, 250);
+  });
+
   function openSettings() {
     chips('setTheme', THEMES, ls('fk_theme') || 'auto');
+    chips('setLang', [['id', '🇮🇩 Indonesia'], ['en', '🇬🇧 English']], LANG);
     renderSec(); renderNotif();
     $('setName').value = userName;
     $('setMode').textContent = cfg.mode === 'remote' ? 'Tersambung ke Google Sheets & Kalender' : 'Coba (data di perangkat ini)';
     var t = num(ls('fk_time'), 0);
-    $('setSync').textContent = cfg.mode === 'remote' ? 'Sinkron terakhir: ' + (t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—') + (queue.length ? ' • ' + queue.length + ' perubahan menunggu' : '') + (calErr ? ' • Kalender: ' + calErr : '') : 'Sambungkan supaya data aman, jadwal Google Calendar tampil, dan Claude bisa membantu.';
+    $('setSync').textContent = cfg.mode === 'remote' ? 'Sinkron terakhir: ' + (t ? new Date(t).toLocaleString(L('id-ID', 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—') + (queue.length ? ' • ' + queue.length + ' perubahan menunggu' : '') + (calErr ? ' • Kalender: ' + calErr : '') : 'Sambungkan supaya data aman, jadwal Google Calendar tampil, dan Claude bisa membantu.';
     $('btnToRemote').classList.toggle('hidden', cfg.mode === 'remote');
     $('btnSound').textContent = 'Suara: ' + (soundOn ? 'Nyala' : 'Mati');
     sheet('shSet');
