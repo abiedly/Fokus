@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Abidly&#39;s Productivity">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* kunci dipasang sebelum apa pun tampil, supaya isi aplikasi tidak sempat terlihat */try{if(localStorage.getItem('fk_lock')==='1'&&localStorage.getItem('fk_lock_cred')&&localStorage.getItem('fk_mode')==='remote')document.documentElement.className+=' locked';}catch(e){}</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -284,6 +285,46 @@ textarea.inp{min-height:90px;resize:vertical}
 #focus .hint{margin-top:20px;opacity:.65;font-size:13.5px;max-width:420px}
 #focus.breath .fring{animation:breath 4s ease-in-out infinite}
 @keyframes breath{50%{transform:scale(1.025)}}
+
+/* layar kunci (Face ID / sidik jari / Windows Hello) */
+#lock{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));text-align:center;color:#f6f3ee;background:rgba(21,20,19,.86);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);overflow:hidden}
+html.locked #lock,#lock.on{display:flex}
+html.locked #app,html.locked #setup,html.locked .sheet,html.locked .scrim,html.locked #focus,html.locked .nav{visibility:hidden}
+html.locked body{overflow:hidden}
+#lock .lb{position:absolute;width:440px;height:440px;border-radius:50%;filter:blur(80px);opacity:.5;animation:drift 16s ease-in-out infinite;pointer-events:none}
+#lock .lb1{background:#e0603f;left:-160px;top:-140px}
+#lock .lb2{background:#8f96dc;right:-170px;bottom:-150px;animation-delay:-8s}
+#lock .lb3{background:#2f8f9d;left:35%;top:45%;width:280px;height:280px;opacity:.28;animation-delay:-4s}
+#lock>*:not(.lb){position:relative}
+#lock .logo{margin:0 0 14px;background:#f6f3ee;color:#1b1918;animation:lockin 1s var(--ease) both}
+#lock .lname{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.75;animation:lockin 1s var(--ease) .12s both}
+#lock .lclock{font-size:78px;font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums;line-height:1;margin:20px 0 6px;animation:lockin 1s var(--ease) .2s both}
+#lock .ldate{opacity:.7;font-size:15px;animation:lockin 1s var(--ease) .26s both}
+#lock .lbtn{margin-top:46px;display:flex;gap:10px;align-items:center;padding:16px 26px;border-radius:99px;background:#f6f3ee;color:#1b1918;font-weight:800;font-size:16px;animation:lockin 1s var(--ease) .34s both,lockpulse 2.6s ease-in-out 1.4s infinite}
+#lock .lbtn svg.i{width:24px;height:24px}
+#lock .shake{animation:lockshake .5s ease!important}
+#lock .lmsg{min-height:20px;margin-top:14px;font-size:13.5px;opacity:.85;max-width:320px}
+#lock .llink{margin-top:4px;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;opacity:.7;color:inherit;padding:8px}
+#lock .llink.hot{opacity:1;font-weight:800}
+#lock .lcode{display:none;width:100%;max-width:320px;margin-top:10px;gap:8px;flex-direction:column}
+#lock.code .lcode{display:flex}
+#lock.code .lbtn{margin-top:32px}
+#lock .lcode .inp{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#f6f3ee;text-align:center}
+#lock .lcode .btn{margin-top:0;background:#f6f3ee;color:#1b1918;border:0}
+#lock .lcancel{display:none}
+#lock.verify .lcancel{display:block}
+#lock.out{animation:lockout .5s var(--ease) forwards;pointer-events:none}
+@keyframes lockin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+@keyframes lockpulse{50%{box-shadow:0 0 0 12px rgba(246,243,238,.12)}}
+@keyframes lockshake{0%,100%{transform:none}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes lockout{to{opacity:0;transform:scale(1.07)}}
+/* sakelar (Pengaturan → Keamanan) */
+.tglrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-weight:600}
+.tgl{width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .3s var(--ease)}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .35s var(--spring)}
+.tgl.on{background:#2f8f9d}
+.tgl.on::after{transform:translateX(20px)}
+.roomhead .rs .rsset{display:inline-block;white-space:nowrap;margin-top:6px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.2);color:inherit;font-size:11px;font-weight:700}
 
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-30px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:16px;font-size:14.5px;font-weight:600;z-index:90;opacity:0;transition:transform .45s var(--spring),opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -593,7 +634,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     <p id="setupErr" style="color:var(--rose);font-size:14px;margin:8px 0 0"></p>
   </div>
   <button id="btnLocal" class="btn press">Coba dulu tanpa sambungan</button>
-  <p class="muted" style="font-size:13px;text-align:center">Mode coba memakai jadwal contoh dan menyimpan data di perangkat ini saja.</p>
+  <p class="muted" style="font-size:13px;text-align:center">Mode coba menyimpan data di perangkat ini saja, tanpa Google Calendar.</p>
 </section>
 
 <!-- ============ APP ============ -->
@@ -729,12 +770,16 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     <div><b>Mode:</b> <span id="setMode"></span></div>
     <div class="muted" id="setSync" style="font-size:13.5px"></div>
   </div>
+  <div class="card" style="box-shadow:none;margin-top:14px">
+    <b>🔒 Keamanan</b>
+    <div id="secBody"></div>
+  </div>
   <button class="btn press" id="btnRefresh">⟳ Muat ulang data &amp; kalender</button>
   <button class="btn press" id="btnSound"></button>
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v6</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v7</p>
 </div>
 
 <!-- Layar fokus -->
@@ -754,6 +799,23 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
 </div>
 
 <div class="statusbg"></div>
+<!-- Layar kunci -->
+<div id="lock" role="dialog" aria-modal="true" aria-label="Aplikasi terkunci">
+  <i class="lb lb1"></i><i class="lb lb2"></i><i class="lb lb3"></i>
+  <div class="logo"><svg class="i" style="width:34px;height:34px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></div>
+  <div class="lname">Abidly&#39;s Productivity</div>
+  <div class="lclock" id="lockClock">--.--</div>
+  <div class="ldate" id="lockDate"></div>
+  <button class="lbtn press" id="lockBtn"><span id="lockIco"></span><span id="lockBtnTx">Buka</span></button>
+  <div class="lcode">
+    <input id="lockCode" class="inp" type="password" autocomplete="off" placeholder="Kode rahasia" aria-label="Kode rahasia">
+    <button class="btn press" id="lockCodeBtn">Buka dengan kode</button>
+  </div>
+  <div class="lmsg" id="lockMsg" aria-live="polite"></div>
+  <button class="llink" id="lockLink">Pakai kode rahasia</button>
+  <button class="llink lcancel" id="lockCancel">Batal</button>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="confetti" id="confetti"></div>
 
@@ -860,15 +922,6 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       Log: [], Item: []
     };
     persist();
-  }
-  function demoCal() {
-    var t = today(), tm = dstr(addDays(new Date(), 1));
-    cal = [
-      { id: 'demo1', judul: 'Contoh: Mengajar', mulai: t + 'T07:00', selesai: t + 'T08:30', seharian: false, kalender: 'Contoh', warna: '#e0603f', lokasi: 'Kelas' },
-      { id: 'demo2', judul: 'Contoh: Rapat guru', mulai: t + 'T13:30', selesai: t + 'T14:30', seharian: false, kalender: 'Contoh', warna: '#8a4f5c', lokasi: 'Aula' },
-      { id: 'demo3', judul: 'Contoh: Bimbingan tesis', mulai: tm + 'T10:00', selesai: tm + 'T11:00', seharian: false, kalender: 'Contoh', warna: '#8f96dc', lokasi: 'Online' }
-    ];
-    calRange = null; persistCal();
   }
 
   function api(action, args) {
@@ -1390,7 +1443,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     }
     if (r === 'tesis') {
       var b = items(r, 'bab'), sid = items(r, 'tahap').find(function (x) { return /sidang/i.test(x.judul); });
-      return { pct: avg(b), label: avg(b) + '%', cap: 'progres bab', mini: avg(b) + '%', stats: [[b.filter(function (x) { return x.status === 'ACC'; }).length + '/' + b.length, 'bab ACC'], [sid && sid.tanggal ? fmtDL(sid.tanggal) : 'Belum diatur', 'menuju sidang'], [ad + '/' + tg + ' hari', 'aktif bulan ini']] };
+      return { pct: avg(b), label: avg(b) + '%', cap: 'progres bab', mini: avg(b) + '%', stats: [[b.filter(function (x) { return x.status === 'ACC'; }).length + '/' + b.length, 'bab ACC'], [sid && sid.tanggal ? fmtDL(sid.tanggal) : 'Belum diatur', 'menuju sidang'], [ad + '/' + tg + ' hari', 'aktif bulan ini', 'target']] };
     }
     if (r === 'abdi') {
       var v = items(r, 'video'), run = v.filter(function (x) { return x.status !== 'Tayang'; });
@@ -1480,7 +1533,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       '<div class="pills roompills stg" style="--i:1;margin-bottom:14px">' + ROOM_ORDER.map(function (k) { return '<button class="pill soft press' + (k === r ? ' on' : '') + '" data-room="' + k + '"><span class="dot" style="background:' + ROOMS[k].warna + '"></span>' + ROOMS[k].nama + '</button>'; }).join('') + '</div>' +
       '<div class="roomhead stg" style="--i:2;background:' + R.warna + ';color:' + fg + '">' + deco(r) + '<div class="hd"><div><div class="k">Ruang fokus</div><h2>' + R.nama + '</h2><div class="sb">' + esc(R.sub) + '</div></div>' +
       '<button class="ringbtn" data-settarget="' + r + '" aria-label="Atur target">' + ring(rs.pct, fg, 86, 9, rs.label).replace('stroke="var(--line)"', 'stroke="rgba(255,255,255,.25)"') + '<small>' + esc(rs.cap) + (r !== 'tesis' ? ' ✎' : '') + '</small></button></div>' +
-      '<div class="rs">' + rs.stats.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'; }).join('') + '</div></div>' +
+      '<div class="rs">' + rs.stats.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span>' + (s[2] === 'target' ? '<br><button class="rsset press" data-settarget="' + r + '" aria-label="Atur target bulanan">Target ✎</button>' : '') + '</div>'; }).join('') + '</div></div>' +
       '<div class="rbtns stg" style="--i:3"><button class="btn primary press" data-roomgo="' + r + '">' + I.play + 'Kerjakan 1 tugas</button><button class="btn press" data-roomadd="' + r + '">' + I.plus + 'Tugas</button></div>';
     var main = '', side = '', full = '', i = 4;
     if (r === 'khot') {
@@ -1881,7 +1934,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if ((x = e.target.closest('[data-roomgo]'))) { roomGo(x.dataset.roomgo); return; }
     if ((x = e.target.closest('[data-roomadd]'))) { var rp = roomProj(x.dataset.roomadd); openTask(null, { proyekId: rp && rp.id }); return; }
     if ((x = e.target.closest('[data-advance]'))) { var vi = state.Item.find(function (q) { return q.id === x.dataset.advance; }), stg = SCHEMA.video.f[2][3], nk = Math.min(stg.length - 1, Math.max(0, stg.indexOf(vi.status)) + 1); upsert('Item', Object.assign({}, vi, { status: stg[nk] })); buzz(20); if (stg[nk] === 'Tayang') confetti(); toast('Tahap: ' + stg[nk]); render(false); return; }
-    if ((x = e.target.closest('[data-settarget]'))) { var tr0 = x.dataset.settarget; if (tr0 === 'tesis') return; var ex = state.Item.find(function (q) { return q.id === 'target-' + tr0; }); openItem(ex ? ex.id : null, 'target', tr0); return; }
+    if ((x = e.target.closest('[data-settarget]'))) { var tr0 = x.dataset.settarget; if (tr0 === 'tesis' && x.classList.contains('ringbtn')) return; /* cincin Tesis = progres bab */ var ex = state.Item.find(function (q) { return q.id === 'target-' + tr0; }); openItem(ex ? ex.id : null, 'target', tr0); return; }
     if ((x = e.target.closest('[data-advlomba]'))) { var lm = state.Item.find(function (q) { return q.id === x.dataset.advlomba; }), ni = Math.min(LSTAGE.length - 1, lombaIdx(lm.status) + 1); upsert('Item', Object.assign({}, lm, { status: LSTAGE[ni] })); buzz(20); if (LSTAGE[ni] === 'Terkirim') confetti(); toast('Proses: ' + LSTAGE[ni]); render(false); return; }
     if ((x = e.target.closest('[data-lomba2task]'))) { var lo = state.Item.find(function (q) { return q.id === x.dataset.lomba2task; }), kp = roomProj('khot'); var nt = mkTask(kp ? kp.id : '', 'Kerjakan karya lomba: ' + lo.judul, 45, 'berat', 'khot', lo.tanggal ? dstr(addDays(parseD(lo.tanggal), -2)) : ''); nt.catatan = lo.link || ''; upsert('Tugas', nt); toast('Tugas lomba ditambahkan (deadline 2 hari sebelum batas)'); render(false); return; }
     if ((x = e.target.closest('[data-home]'))) { homeTab = x.dataset.home; buzz(); render(true); return; }
@@ -1912,8 +1965,156 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   window.addEventListener('resize', function () { placeNav(); placeSeg('schedSeg'); placeSeg('projSeg'); });
   setInterval(function () { var c = $('clock'); if (c) { var t = hm(new Date()); if (c.textContent !== t) { c.textContent = t; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); } } }, 15000);
 
+  /* ================= kunci aplikasi (WebAuthn / passkey) =================
+     Kunci tampilan di perangkat ini saja — bukan pengganti kode rahasia API.
+     localStorage: fk_lock ('1'), fk_lock_cred (credential id base64url),
+     fk_lock_after (menit: 0/1/5/15), fk_lock_hid (waktu aplikasi disembunyikan),
+     fk_lock_wait (jeda 30 dtk setelah 5x salah kode). */
+  var LOCK_AFTER = [['0', 'Langsung'], ['1', '1 menit'], ['5', '5 menit'], ['15', '15 menit']];
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var bioName = isIOS ? 'Face ID' : 'Sidik jari / Windows Hello';
+  var bioIco = isIOS
+    ? '<svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4.5h-1M9.5 16a3.5 3.5 0 0 0 5 0"/></svg>'
+    : '<svg class="i" viewBox="0 0 24 24"><path d="M12 11v3a8 8 0 0 1-1 4M8 12a4 4 0 0 1 8 0v1M5 13a7 7 0 0 1 14-2M16 16.5c-.3 1.3-.7 2.5-1.3 3.5M8.5 19.5c.6-1.1 1-2.4 1-3.8M6.5 6.5A8 8 0 0 1 19.5 9"/></svg>';
+  var bioOk = null, locked = false, lockBusy = false, bioUntil = 0, lockFails = 0, codeFails = 0, lockCb = null;
+  function lockOn() { return ls('fk_lock') === '1' && !!ls('fk_lock_cred') && cfg.mode === 'remote'; }
+  function lockAfter() { return num(ls('fk_lock_after'), 1); }
+  function b64u(buf) { var s = '', b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), b = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return b; }
+  function rnd(n) { var b = new Uint8Array(n); crypto.getRandomValues(b); return b; }
+  function checkBio() {
+    if (bioOk !== null) return Promise.resolve(bioOk);
+    if (!window.PublicKeyCredential || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable || !window.isSecureContext) return Promise.resolve(bioOk = false);
+    return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (ok) { return (bioOk = !!ok); }, function () { return (bioOk = false); });
+  }
+  // Selama dialog Face ID/Windows Hello tampil, halaman bisa dianggap "tersembunyi" → jangan memicu kunci.
+  function bioWrap(p) { lockBusy = true; bioUntil = Date.now() + 120000; return p.then(function (v) { lockBusy = false; bioUntil = Date.now() + 2500; return v; }, function (e) { lockBusy = false; bioUntil = Date.now() + 2500; throw e; }); }
+  function bioCreate() {
+    return bioWrap(navigator.credentials.create({ publicKey: {
+      rp: { name: "Abidly's Productivity", id: location.hostname },
+      user: { id: rnd(16), name: 'abidly-productivity', displayName: userName || 'Pengguna' },
+      challenge: rnd(32),
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      attestation: 'none', timeout: 60000
+    } })).then(function (c) { if (!c) throw new Error('dibatalkan'); return b64u(c.rawId); });
+  }
+  function bioVerify() {
+    var id = ls('fk_lock_cred');
+    if (!id) return Promise.reject(new Error('nocred'));
+    return bioWrap(navigator.credentials.get({ publicKey: {
+      challenge: rnd(32), rpId: location.hostname, userVerification: 'required', timeout: 60000,
+      allowCredentials: [{ type: 'public-key', id: unb64u(id) }]
+    } })).then(function (a) { if (!a || b64u(a.rawId) !== id) throw new Error('gagal'); return true; });
+  }
+  function lockClock() {
+    var d = new Date();
+    $('lockClock').textContent = hm(d);
+    $('lockDate').textContent = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()];
+  }
+  // opts: {verify: true, cb: fn, code: true} → dipakai juga untuk memastikan pemilik (mis. mematikan kunci)
+  function showLock(opts) {
+    opts = opts || {};
+    locked = true; lockFails = 0; lockCb = opts.cb || null;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    document.documentElement.classList.add('locked');
+    var L = $('lock');
+    L.classList.remove('out', 'code', 'verify'); L.classList.add('on');
+    if (opts.verify) L.classList.add('verify');
+    $('lockIco').innerHTML = bioIco; $('lockBtnTx').textContent = 'Buka dengan ' + bioName;
+    $('lockMsg').textContent = opts.msg || ''; $('lockLink').classList.remove('hot', 'hidden'); $('lockCode').value = '';
+    lockClock();
+    if (opts.code) showCode(opts.msg);
+  }
+  function hideLock() {
+    locked = false; ls('fk_lock_hid', null);
+    document.documentElement.classList.remove('locked');
+    var L = $('lock'); L.classList.add('out');
+    setTimeout(function () { if (!locked) L.classList.remove('on', 'out', 'code', 'verify'); }, 520);
+  }
+  function unlock() { var cb = lockCb; lockCb = null; hideLock(); buzz(15); if (cb) cb(); }
+  function lockFail(msg) {
+    var el = $('lock').classList.contains('code') ? $('lock').querySelector('.lcode') : $('lockBtn');
+    el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+    buzz([40, 60, 40]); $('lockMsg').textContent = msg;
+  }
+  function showCode(msg) { $('lock').classList.add('code'); $('lockLink').classList.add('hidden'); if (msg) $('lockMsg').textContent = msg; setTimeout(function () { $('lockCode').focus(); }, 60); }
+  function tryBio(auto) {
+    if (lockBusy || !locked) return;
+    $('lockMsg').textContent = '';
+    bioVerify().then(unlock, function (e) {
+      if (e && e.message === 'nocred') { showCode('Passkey belum ada di perangkat ini. Pakai kode rahasia.'); return; }
+      if (auto) return; // percobaan otomatis ditolak (Safari butuh sentuhan) → tunggu tombol ditekan
+      lockFails++;
+      if (lockFails >= 3) { lockFail('Gagal 3 kali. Pakai kode rahasia saja.'); $('lockLink').classList.add('hot'); }
+      else lockFail('Belum berhasil, coba lagi.');
+    });
+  }
+  function tryCode() {
+    var now = Date.now();
+    var codeWait = num(ls('fk_lock_wait'), 0); if (now < codeWait) { lockFail('Terlalu banyak salah. Tunggu ' + Math.ceil((codeWait - now) / 1000) + ' detik lagi.'); return; }
+    var v = $('lockCode').value.trim();
+    if (v && cfg.key && v === cfg.key) {
+      codeFails = 0;
+      var hint = lockFails >= 3 || !ls('fk_lock_cred');
+      unlock();
+      if (hint && lockOn()) setTimeout(function () { toast(bioName + ' bermasalah? Daftarkan ulang di Pengaturan → Keamanan'); }, 700);
+      return;
+    }
+    codeFails++; $('lockCode').value = '';
+    if (codeFails >= 5) { codeFails = 0; ls('fk_lock_wait', String(now + 30000)); lockFail('Salah 5 kali. Tunggu 30 detik.'); }
+    else lockFail('Kode belum cocok.');
+  }
+  $('lockBtn').onclick = function () { tryBio(false); };
+  $('lockLink').onclick = function () { showCode(''); };
+  $('lockCodeBtn').onclick = tryCode;
+  $('lockCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
+  $('lockCancel').onclick = function () { lockCb = null; hideLock(); };
+  setInterval(function () { if (locked) lockClock(); }, 10000);
+  // Kunci lagi setelah aplikasi ditinggal lebih lama dari batas waktu
+  document.addEventListener('visibilitychange', function () {
+    if (!lockOn()) return;
+    if (document.hidden) { if (!locked && !lockBusy && Date.now() > bioUntil) ls('fk_lock_hid', String(Date.now())); return; }
+    var h = num(ls('fk_lock_hid'), 0);
+    if (!locked && h && Date.now() - h >= lockAfter() * 60000) { showLock(); tryBio(true); }
+    else if (!locked) ls('fk_lock_hid', null);
+  });
+
+  function renderSec() {
+    var box = $('secBody');
+    if (cfg.mode !== 'remote') { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">Sambungkan ke Google Sheets dulu untuk memakai kunci ' + bioName + '.</p>'; return; }
+    checkBio().then(function (ok) {
+      if (!ok) { box.innerHTML = '<p class="muted" style="font-size:13.5px;margin:6px 0 0">Perangkat ini tidak mendukung kunci ' + bioName + '.</p>'; return; }
+      var on = lockOn();
+      box.innerHTML = '<div class="tglrow"><span>Kunci dengan ' + bioName + '</span><button class="tgl' + (on ? ' on' : '') + '" id="secTgl" role="switch" aria-checked="' + on + '" aria-label="Kunci dengan ' + bioName + '"></button></div>' +
+        (on ? '<label class="f">Kunci lagi setelah ditinggal</label><div class="chips" id="secAfter"></div>' +
+          '<button class="btn press" id="secRe" style="margin-top:12px">Daftarkan ulang ' + bioName + '</button>' : '') +
+        '<p class="muted" style="font-size:12.5px;margin:10px 0 0;line-height:1.45">Passkey disimpan di ' + (isIOS ? 'iCloud Keychain' : 'Windows Hello / pengelola sandi') + ' perangkat ini saja. Perangkat lain harus mengaktifkannya sendiri. Kalau ' + bioName + ' gagal, aplikasi tetap bisa dibuka dengan kode rahasia.</p>';
+      if (on) chips('secAfter', LOCK_AFTER, String(lockAfter()));
+    });
+  }
+  function disableLock() { ['fk_lock', 'fk_lock_cred', 'fk_lock_hid'].forEach(function (k) { ls(k, null); }); toast('Kunci dimatikan'); renderSec(); }
+  function enableLock() {
+    bioCreate().then(function (id) {
+      ls('fk_lock_cred', id); ls('fk_lock', '1'); if (ls('fk_lock_after') == null) ls('fk_lock_after', '1');
+      toast('Kunci ' + bioName + ' aktif 🔒'); buzz(15); renderSec();
+    }, function (e) { toast(e && e.name === 'NotAllowedError' ? 'Dibatalkan — kunci belum aktif' : 'Gagal mengaktifkan: ' + (e && e.message || e)); renderSec(); });
+  }
+  $('secBody').addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('#secTgl'))) {
+      if (!lockOn()) { enableLock(); return; }
+      // Mematikan kunci wajib verifikasi dulu: Face ID langsung (perlu sentuhan), kalau gagal → layar kode
+      bioVerify().then(disableLock, function () { sheet(null); showLock({ verify: true, code: true, cb: disableLock, msg: 'Masukkan kode rahasia untuk mematikan kunci.' }); });
+      return;
+    }
+    if ((t = e.target.closest('#secAfter .chip'))) { ls('fk_lock_after', t.dataset.val); $('secAfter').querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c === t); }); buzz(); return; }
+    if (e.target.closest('#secRe')) { sheet(null); showLock({ verify: true, code: true, cb: enableLock, msg: 'Masukkan kode rahasia, lalu daftarkan ' + bioName + ' lagi.' }); }
+  });
+
   /* ================= pengaturan ================= */
   function openSettings() {
+    renderSec();
     $('setName').value = userName;
     $('setMode').textContent = cfg.mode === 'remote' ? 'Tersambung ke Google Sheets & Kalender' : 'Coba (data di perangkat ini)';
     var t = num(ls('fk_time'), 0);
@@ -1929,7 +2130,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   $('btnToRemote').onclick = function () { sheet(null); $('app').classList.add('hidden'); $('setup').classList.remove('hidden'); $('btnLocal').textContent = 'Kembali'; };
   $('btnLogout').onclick = function () {
     var b = $('btnLogout'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Ketuk sekali lagi untuk keluar'; return; }
-    ['fk_mode', 'fk_url', 'fk_key', 'fk_state', 'fk_queue', 'fk_time', 'fk_timer', 'fk_cal', 'fk_room'].concat(ROOM_ORDER.map(function (r) { return 'fk_seed_' + r; })).forEach(function (k) { ls(k, null); }); location.reload();
+    ['fk_mode', 'fk_url', 'fk_key', 'fk_state', 'fk_queue', 'fk_time', 'fk_timer', 'fk_cal', 'fk_room', 'fk_lock', 'fk_lock_cred', 'fk_lock_after', 'fk_lock_hid', 'fk_lock_wait'].concat(ROOM_ORDER.map(function (r) { return 'fk_seed_' + r; })).forEach(function (k) { ls(k, null); }); location.reload();
   };
 
   /* ================= setup ================= */
@@ -1961,6 +2162,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   };
 
   /* ================= mulai ================= */
+  // Kunci saat aplikasi dibuka (kelas 'locked' sudah dipasang skrip kecil di <head>)
+  if (lockOn()) { showLock(); tryBio(true); } else document.documentElement.classList.remove('locked');
   if (!cfg.mode) $('setup').classList.remove('hidden');
   else { $('app').classList.remove('hidden'); if (cfg.mode === 'local') ensureRooms(); render(true); load(); if (timer) showFocus(); }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && cfg.mode === 'remote' && !timer && !openSheet) load(); });
