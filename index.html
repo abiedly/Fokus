@@ -158,6 +158,33 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .ring svg{transform:rotate(-90deg);display:block}
 .ring .arc{transition:stroke-dashoffset 1.1s var(--ease)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:700}
+.dlr{position:relative;display:inline-block;flex:0 0 auto}
+.dlr svg{transform:rotate(-90deg);display:block}
+.dlr .arc{transition:stroke-dashoffset 1.1s var(--ease)}
+.dlr>b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1;color:var(--ink)}
+.dlr>b>small{font-size:8.5px;font-weight:700;color:var(--sub);margin-top:2px;letter-spacing:.1px}
+.dlstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dlstrip::-webkit-scrollbar{display:none}
+.dlcard{flex:0 0 116px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--dc);border-radius:20px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.dlcard>b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dlcard>small{font-size:11px;color:var(--sub);line-height:1.2}
+.dlside{display:flex;align-items:center;gap:10px}
+.hero2{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:10px}
+.hero2 .ic{width:44px;height:44px;border-radius:15px;background:var(--bg);display:grid;place-items:center;flex:0 0 44px}
+.hero2 b{display:block;font-size:16px}
+.hero2 span{font-size:13px;color:var(--sub)}
+.hero2 .go{margin-left:auto;color:var(--sub)}
+.menu3 button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:18px;background:var(--bg);margin-top:10px}
+.menu3 .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 42px;color:#fff}
+.menu3 b{display:block;font-size:15.5px}.menu3 span{font-size:13px;color:var(--sub)}
+.dosug{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dosug button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid transparent;text-align:left;font-size:14px}
+.dosug button.on{border-color:var(--ink)}
+.dosug button small{margin-left:auto;color:var(--sub);font-size:11.5px;white-space:nowrap}
+.fold{margin-top:10px}
+.fold summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--sub);padding:8px 2px;list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold[open] summary{margin-bottom:6px}
 
 /* segmen */
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px;position:relative}
@@ -349,8 +376,12 @@ html.locked body{overflow:hidden}
 .roomhead .rs div{background:rgba(255,255,255,.16);border-radius:16px;padding:10px 12px}
 .roomhead .rs b{display:block;font-size:17px;line-height:1.2}
 .roomhead .rs span{font-size:11.5px;opacity:.85}
-.rbtns{display:flex;gap:8px;margin-top:12px}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .rbtns .btn{margin-top:0}
+.rbtns .btn.primary{grid-column:1 / -1}
+@media (min-width:1000px){.rbtns{grid-template-columns:2fr 1fr 1fr}.rbtns .btn.primary{grid-column:auto}}
+.dosug svg.i{width:15px;height:15px;flex:0 0 15px}
+.dosug button>span{flex:1;min-width:0}
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gaya{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:7px;position:relative;overflow:hidden}
 .gaya .ar{font-family:"Amiri",serif;font-size:30px;line-height:1.35;text-align:right;color:var(--rc);min-height:40px}
@@ -387,9 +418,9 @@ html.locked body{overflow:hidden}
 .tline .done .dt2{background:var(--rc)}
 .tline .sedang .dt2{box-shadow:0 0 0 5px color-mix(in srgb,var(--rc) 22%,transparent)}
 .tline .tr2 .b{flex:1}
-.tline .tr2 b{display:block;font-size:14.5px}
-.tline .tr2 small{color:var(--sub);font-size:12.5px}
-.tline .done b{color:var(--sub);text-decoration:line-through}
+.tline .tr2>.b>b{display:block;font-size:14.5px}
+.tline .tr2>.b>small{color:var(--sub);font-size:12.5px}
+.tline .done>.b>b{color:var(--sub);text-decoration:line-through}
 .stepper{display:flex;gap:4px;margin-top:10px}
 .stepper i{flex:1;height:6px;border-radius:99px;background:var(--line);transition:background .4s}
 .stepper i.on{background:var(--rc)}
@@ -654,7 +685,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       <button data-v="room" data-room="edit" class="press"><span class="sdot" style="background:#2f8f9d"></span>Editing Video</button>
     </nav>
     <button class="sfree press" id="sideFree"><b>Aku lagi kosong</b><span id="sideFreeSub">Pilihkan satu hal untukku</span></button>
-    <button class="btn primary press" id="sideAdd" style="margin-top:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tugas baru</button>
+    <button class="btn press" id="sideDo" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>Aku tahu mau ngapain</button>
+    <button class="btn primary press" id="sideAdd" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tugas baru</button>
     <div class="sfoot"><button class="press" data-act="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button></div>
   </aside>
 
@@ -732,6 +764,39 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <button class="btn press" id="slNew">+ Tugas baru di jam ini</button>
 </div>
 
+<!-- Sheet: menu tombol + -->
+<div class="sheet" id="shAdd">
+  <div class="grab"><i></i></div>
+  <h3>Mau apa sekarang?</h3>
+  <div class="menu3">
+    <button class="press" data-menu="start"><span class="ic" style="background:#2f8f9d"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></span><span><b>Mulai kegiatan sekarang</b><span>Aku tahu mau ngapain — timer langsung jalan</span></span></button>
+    <button class="press" data-menu="log"><span class="ic" style="background:#9cc27c"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Catat yang sudah dikerjakan</b><span>Supaya waktunya tetap terhitung</span></span></button>
+    <button class="press" data-menu="task"><span class="ic" style="background:#8a4f5c"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>Tugas baru</b><span>Untuk dikerjakan nanti</span></span></button>
+  </div>
+</div>
+
+<!-- Sheet: aku tahu mau ngapain -->
+<div class="sheet" id="shDo">
+  <div class="grab"><i></i></div>
+  <h3>Aku tahu mau ngapain</h3>
+  <div class="chips" id="doMode"></div>
+  <label class="f">Untuk ruang / proyek</label>
+  <div class="chips" id="doProj"></div>
+  <label class="f" for="doTitle">Apa yang dikerjakan?</label>
+  <input id="doTitle" class="inp" placeholder="Contoh: edit pembuka Video PG" autocomplete="off">
+  <div class="dosug" id="doSug"></div>
+  <div id="doAdvBox" class="hidden"><div class="chips" id="doAdv" style="margin-top:10px"></div></div>
+  <label class="f" id="doDurLbl">Mau berapa lama?</label>
+  <div class="chips" id="doDur"></div>
+  <div id="doLogBox" class="hidden">
+    <label class="f" for="doDate">Tanggal</label>
+    <input id="doDate" type="date" class="inp">
+    <label class="f">Statusnya?</label>
+    <div class="chips" id="doStat"></div>
+  </div>
+  <button class="btn primary press" id="btnDo" style="margin-top:20px">Mulai</button>
+</div>
+
 <!-- Sheet: item ruang -->
 <div class="sheet" id="shItem">
   <div class="grab"><i></i></div>
@@ -779,7 +844,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v7</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v8</p>
 </div>
 
 <!-- Layar fokus -->
@@ -1060,6 +1125,44 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     return '<div class="ring" style="width:' + size + 'px;height:' + size + 'px"><svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="' + stroke + '"/>' +
       '<circle class="arc" data-off="' + (c * (1 - pct / 100)).toFixed(1) + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '"/></svg><b' + (label && label.length > 4 ? ' style="font-size:13px"' : '') + '>' + (label || pct + '%') + '</b></div>';
   }
+  /* cincin hitung mundur tenggat: penuh = ≥30 hari, makin habis saat makin dekat */
+  function dlColor(n) { return n < 0 ? '#e46f6f' : n <= 3 ? '#e0603f' : n <= 7 ? '#d9b04a' : '#9cc27c'; }
+  function dlRing(ds, size) {
+    var n = daysLeft(ds); if (n === null) return '';
+    size = size || 46; var sw = size >= 50 ? 5 : 4, r = (size - sw) / 2, c = 2 * Math.PI * r, frac = n < 0 ? 1 : Math.max(0.04, Math.min(30, n) / 30);
+    var num0 = n < 0 ? '!' : String(n), cap = n < 0 ? 'lewat' : n === 0 ? 'hari ini' : 'hari';
+    return '<span class="dlr" style="width:' + size + 'px;height:' + size + 'px" title="' + esc(fmtDL(ds)) + '"><svg width="' + size + '" height="' + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="' + sw + '"/>' +
+      '<circle class="arc" data-off="' + (c * (1 - frac)).toFixed(1) + '" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="' + dlColor(n) + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '"/></svg>' +
+      '<b>' + num0 + '<small>' + cap + '</small></b></span>';
+  }
+  /* semua tenggat yang belum selesai dari semua ruang + tugas */
+  function itemDone(it) {
+    if (it.jenis === 'lomba') return lombaIdx(it.status) >= 5;
+    if (it.jenis === 'video') return it.status === 'Tayang';
+    return it.status === 'Selesai';
+  }
+  function deadlines(maxDays) {
+    var out = [];
+    (state.Item || []).forEach(function (it) {
+      if (!it.tanggal || ['lomba', 'video', 'amanah', 'tahap'].indexOf(it.jenis) < 0 || itemDone(it)) return;
+      var n = daysLeft(it.tanggal); if (n === null || n > maxDays) return;
+      var R = ROOMS[it.ruang] || {};
+      out.push({ kind: 'item', r: it.ruang, id: it.id, judul: it.judul, sub: (R.nama || '') + ' · ' + (SCHEMA[it.jenis] ? SCHEMA[it.jenis].label : ''), warna: R.warna || '#8f96dc', ds: it.tanggal, n: n });
+    });
+    openTasks().forEach(function (t) {
+      if (!t.deadline) return; var n = daysLeft(t.deadline); if (n === null || n > maxDays) return;
+      var p = proj(t.proyekId); out.push({ kind: 'task', r: roomOfPid(t.proyekId), id: t.id, judul: t.judul, sub: p.nama + ' · tugas', warna: p.warna, ds: t.deadline, n: n });
+    });
+    return out.sort(function (a, b) { return a.n - b.n || (a.kind === 'item' ? -1 : 1); });
+  }
+  function dlStrip(i0, list) {
+    list = list || deadlines(60);
+    if (!list.length) return '<div class="hint stg" style="--i:' + i0 + '">Belum ada tenggat dalam 2 bulan ke depan. Isi tanggal deadline di lomba, video, amanah, atau tugas supaya muncul di sini.</div>';
+    return '<div class="dlstrip stg" style="--i:' + i0 + '">' + list.slice(0, 14).map(function (d) {
+      return '<button class="dlcard press" ' + (d.kind === 'item' ? 'data-item' : 'data-open') + '="' + esc(d.id) + '" style="--dc:' + esc(d.warna) + '">' + dlRing(d.ds, 54) +
+        '<b>' + esc(d.judul) + '</b><small>' + esc(d.sub) + '</small></button>';
+    }).join('') + '</div>';
+  }
   function animateRings(root) {
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       root.querySelectorAll('.arc[data-off]').forEach(function (a) { a.style.strokeDashoffset = a.dataset.off; });
@@ -1129,7 +1232,9 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       '<button class="pill-add press" data-act="add" aria-label="Tambah">' + I.plus + '</button></div>' +
       '<div class="datehero stg" style="--i:2"><div class="l"><div class="dow">' + HARI[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getDay()] + '</div><div class="d">' + (homeTab === 'tomorrow' ? addDays(d, 1) : d).getDate() + '</div><div class="m">' + BULAN[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getMonth()] + '</div></div>' +
       '<div class="r"><div class="t" id="clock">' + hm(d) + '</div><div class="s">' + (fi.busy ? 'Sedang ada jadwal' : 'Luang ' + fmtMin(fi.mins)) + '</div></div></div>' +
-      '<button class="hero press stg" style="--i:3" data-act="free"><span class="ic">' + I.bolt + '</span><span><b>Aku lagi kosong</b><span>' + esc(freeTxt) + '</span></span><span class="go">' + I.arrow + '</span></button>';
+      '<button class="hero press stg" style="--i:3" data-act="free"><span class="ic">' + I.bolt + '</span><span><b>Aku lagi kosong</b><span>' + esc(freeTxt) + '</span></span><span class="go">' + I.arrow + '</span></button>' +
+      '<button class="hero2 press stg" style="--i:3" data-act="do"><span class="ic">' + I.play + '</span><span><b>Aku tahu mau ngapain</b><span>Mulai timer, atau catat yang sudah dikerjakan</span></span><span class="go">' + I.arrow + '</span></button>' +
+      '<div class="sec stg" style="--i:4"><h3>Tenggat terdekat</h3><span class="lnk">' + deadlines(60).length + ' dalam 2 bulan</span></div>' + dlStrip(4);
 
     var agendaHtml;
     if (homeTab === 'all') {
@@ -1342,10 +1447,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     return ({ 'Rencana': 0, 'Mendaftar': 0, 'Mengerjakan': 1, 'Terkirim': 5, 'Menang 🏆': 6, 'Selesai': 6 })[s] || 0;
   }
   function lombaTable(list) {
-    return '<div class="card ltable stg desk-only" style="--i:6;padding:6px 6px 2px"><table><thead><tr><th>Nama lomba</th><th>Batas</th><th>Gaya</th><th>Link web</th><th>File</th><th>Proses pengerjaan</th><th></th></tr></thead><tbody>' +
+    return '<div class="card ltable stg desk-only" style="--i:6;padding:6px 6px 2px"><table><thead><tr><th>Nama lomba</th><th>Batas</th><th>Sisa</th><th>Gaya</th><th>Link web</th><th>File</th><th>Proses pengerjaan</th><th></th></tr></thead><tbody>' +
       list.map(function (it) {
         var li = lombaIdx(it.status), fl = it.file ? it.file.split('|') : null;
-        return '<tr><td><button class="tl1" data-item="' + esc(it.id) + '">' + esc(it.judul) + '</button></td><td>' + (it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) + '<br><small>' + fmtDL(it.tanggal) + '</small>' : '—') + '</td><td>' + (esc(it.kategori) || '—') + '</td>' +
+        return '<tr><td><button class="tl1" data-item="' + esc(it.id) + '">' + esc(it.judul) + '</button></td><td>' + (it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) + '<br><small>' + fmtDL(it.tanggal) + '</small>' : '—') + '</td><td>' + (it.tanggal && lombaIdx(it.status) < 5 ? dlRing(it.tanggal, 40) : '—') + '</td><td>' + (esc(it.kategori) || '—') + '</td>' +
           '<td>' + (it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener">Buka ↗</a>' : '—') + '</td><td>' + (fl ? '<a href="' + esc(fl[fl.length - 1]) + '" target="_blank" rel="noopener">📄 ' + esc((fl.length > 1 ? fl[0] : 'File').slice(0, 22)) + '</a>' : '—') + '</td>' +
           '<td style="min-width:220px"><div class="stepper" style="margin:0">' + LSTAGE.map(function (_, j) { return '<i class="' + (j <= li ? 'on' : '') + '"></i>'; }).join('') + '</div><small><b>' + LSTAGE[li] + '</b>' + (li < LSTAGE.length - 1 ? ' → ' + LSTAGE[li + 1] : '') + '</small></td>' +
           '<td style="text-align:right;white-space:nowrap">' + (li < LSTAGE.length - 1 ? '<button class="addlink" data-advlomba="' + esc(it.id) + '">' + I.right + 'Lanjut</button>' : '') + '</td></tr>';
@@ -1488,13 +1593,13 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       case 'lomba':
         var li = lombaIdx(it.status), dl = daysLeft(it.tanggal), fl = it.file ? it.file.split('|') : null;
         return '<div class="lcard stg" ' + st + '><button class="lhead" ' + d + '><span class="lbl">' + (it.tanggal ? parseD(it.tanggal).getDate() + '<small>' + BULAN[parseD(it.tanggal).getMonth()].slice(0, 3) + '</small>' : '—') + '</span><span class="b"><span class="nm">' + esc(it.judul) + '</span>' +
-          '<span class="sub3">' + (it.tanggal ? (dl < 0 ? 'Batas sudah lewat' : '⏳ ' + fmtDL(it.tanggal)) : 'Tanggal belum diisi') + '</span></span>' + stBadge(LSTAGE[li]) + '</button>' +
+          '<span class="sub3">' + (it.tanggal ? (dl < 0 ? 'Batas sudah lewat' : '⏳ ' + fmtDL(it.tanggal)) : 'Tanggal belum diisi') + '</span>' + stBadge(LSTAGE[li]) + '</span>' + (it.tanggal && li < 5 ? dlRing(it.tanggal, 48) : '') + '</button>' +
           '<div class="lgrid"><span>Gaya</span><b>' + (it.kategori ? esc(it.kategori) : '—') + '</b>' +
           '<span>Link web</span><b>' + (it.link ? '<a href="' + esc(it.link) + '" target="_blank" rel="noopener">' + esc(it.link.replace(/^https?:\/\//, '').slice(0, 34)) + ' ↗</a>' : '<button class="muted" ' + d + '>+ tambahkan link</button>') + '</b>' +
           '<span>File</span><b>' + (fl ? '<a href="' + esc(fl[fl.length - 1]) + '" target="_blank" rel="noopener">📄 ' + esc(fl.length > 1 ? fl[0] : 'Buka file') + '</a>' : '<button class="muted" ' + d + '>+ lampirkan file</button>') + '</b></div>' +
           '<div class="lproc"><div class="stepper">' + LSTAGE.map(function (_, j) { return '<i class="' + (j <= li ? 'on' : '') + (j === li ? ' cur' : '') + '"></i>'; }).join('') + '</div>' +
           '<div class="steplbl">' + LSHORT.map(function (x, j) { return '<span class="' + (j === li ? 'cur' : '') + '">' + x + '</span>'; }).join('') + '</div></div>' +
-          '<div class="acts">' + (li < LSTAGE.length - 1 ? '<button data-advlomba="' + esc(it.id) + '">' + I.right + 'Lanjut ke ' + LSTAGE[li + 1] + '</button>' : '') + '<button data-lomba2task="' + esc(it.id) + '">' + I.bolt + 'Jadikan tugas</button></div></div>';
+          '<div class="acts">' + (li < LSTAGE.length - 1 ? '<button data-advlomba="' + esc(it.id) + '">' + I.right + 'Lanjut ke ' + LSTAGE[li + 1] + '</button>' : '') + (li < 5 ? '<button data-plan="' + esc(it.id) + '">' + I.bolt + 'Rencana mundur</button>' : '') + '</div></div>';
       case 'bab':
         return '<button class="irow stg press" ' + st + ' ' + d + '><span class="lbl">' + esc(it.kategori || 'BAB') + '</span><div class="b"><div class="nm"><span>' + esc(it.judul) + '</span>' + stBadge(it.status) + '</div>' +
           (it.catatan ? '<p>' + esc(it.catatan) + '</p>' : '') + '<div class="tr">' + bar(it.progres) + '<span>' + num(it.progres, 0) + '%</span></div>' + ((it.link || it.file) ? '<div class="acts">' + linkBtns(it) + '</div>' : '') + '</div></button>';
@@ -1503,7 +1608,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
         return '<div class="irow stg" ' + st + '><div class="b"><button style="text-align:left;width:100%" ' + d + '><div class="nm"><span>' + esc(it.judul) + '</span>' + stBadge(it.status) + '</div>' +
           '<p>' + (it.kategori ? esc(it.kategori) + ' · ' : '') + (it.tanggal ? '⏳ ' + fmtDL(it.tanggal) : 'Tanpa deadline') + '</p>' +
           '<div class="stepper">' + stg.map(function (_, j) { return '<i class="' + (j <= k ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="steplbl">' + stg.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div></button>' +
-          '<div class="acts">' + linkBtns(it) + (k < stg.length - 1 ? '<button data-advance="' + esc(it.id) + '">' + I.right + 'Lanjut ke ' + stg[k + 1] + '</button>' : '') + '</div></div></div>';
+          '<div class="acts">' + linkBtns(it) + (k < stg.length - 1 ? '<button data-advance="' + esc(it.id) + '">' + I.right + 'Lanjut ke ' + stg[k + 1] + '</button>' : '') + (k < stg.length - 2 ? '<button data-plan="' + esc(it.id) + '">' + I.bolt + 'Rencana mundur</button>' : '') + '</div></div>' +
+          (it.tanggal && k < stg.length - 1 ? dlRing(it.tanggal, 50) : '') + '</div>';
       case 'skill':
         var stars = Math.round(num(it.progres, 0) / 20);
         return '<button class="irow stg press" ' + st + ' ' + d + '><div class="b"><div class="nm"><span>' + esc(it.judul) + '</span><span class="stars">' + '★★★★★'.slice(0, stars) + '<span style="color:var(--line)">' + '★★★★★'.slice(stars) + '</span></span></div>' +
@@ -1516,13 +1622,14 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       default: // amanah, gear, catatan
         return '<div class="irow stg" ' + st + '><div class="b"><button style="text-align:left;width:100%" ' + d + '><div class="nm"><span>' + esc(it.judul || '(tanpa judul)') + '</span>' + stBadge(it.status) + '</div>' +
           '<p>' + [it.kategori, it.tanggal ? (it.jenis === 'catatan' ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()] : '⏳ ' + fmtDL(it.tanggal)) : ''].filter(Boolean).map(esc).join(' · ') + '</p>' +
-          (it.catatan ? '<p style="white-space:pre-line">' + esc(it.catatan) + '</p>' : '') + '</button>' + ((it.link || it.file) ? '<div class="acts">' + linkBtns(it) + '</div>' : '') + '</div></div>';
+          (it.catatan ? '<p style="white-space:pre-line">' + esc(it.catatan) + '</p>' : '') + '</button>' + ((it.link || it.file) ? '<div class="acts">' + linkBtns(it) + '</div>' : '') + '</div>' +
+          (it.jenis === 'amanah' && it.tanggal && it.status !== 'Selesai' ? dlRing(it.tanggal, 46) : '') + '</div>';
     }
   }
   function tahapList(list, i0) {
     return '<div class="card tline stg" style="--i:' + i0 + '">' + list.map(function (it) {
       var c = it.status === 'Selesai' ? 'done' : it.status === 'Sedang' ? 'sedang' : '';
-      return '<button class="tr2 ' + c + '" data-item="' + esc(it.id) + '"><span class="dt2">' + (c === 'done' ? '<svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:#fff;stroke-width:3.5;fill:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span><span class="b"><b>' + esc(it.judul) + '</b><small>' + (it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()] + ' ' + parseD(it.tanggal).getFullYear() + ' · ' + fmtDL(it.tanggal) : 'Tanggal belum diatur') + (it.status ? ' · ' + esc(it.status) : '') + '</small></span></button>';
+      return '<button class="tr2 ' + c + '" data-item="' + esc(it.id) + '"><span class="dt2">' + (c === 'done' ? '<svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:#fff;stroke-width:3.5;fill:none"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : '') + '</span><span class="b"><b>' + esc(it.judul) + '</b><small>' + (it.tanggal ? parseD(it.tanggal).getDate() + ' ' + BULAN[parseD(it.tanggal).getMonth()] + ' ' + parseD(it.tanggal).getFullYear() + ' · ' + fmtDL(it.tanggal) : 'Tanggal belum diatur') + (it.status ? ' · ' + esc(it.status) : '') + '</small></span>' + (it.tanggal && c !== 'done' ? dlRing(it.tanggal, 40) : '') + '</button>';
     }).join('') + '</div>';
   }
   function hintBox(t, i) { return '<div class="hint stg" style="--i:' + i + '">' + t + '</div>'; }
@@ -1534,8 +1641,10 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       '<div class="roomhead stg" style="--i:2;background:' + R.warna + ';color:' + fg + '">' + deco(r) + '<div class="hd"><div><div class="k">Ruang fokus</div><h2>' + R.nama + '</h2><div class="sb">' + esc(R.sub) + '</div></div>' +
       '<button class="ringbtn" data-settarget="' + r + '" aria-label="Atur target">' + ring(rs.pct, fg, 86, 9, rs.label).replace('stroke="var(--line)"', 'stroke="rgba(255,255,255,.25)"') + '<small>' + esc(rs.cap) + (r !== 'tesis' ? ' ✎' : '') + '</small></button></div>' +
       '<div class="rs">' + rs.stats.map(function (s) { return '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span>' + (s[2] === 'target' ? '<br><button class="rsset press" data-settarget="' + r + '" aria-label="Atur target bulanan">Target ✎</button>' : '') + '</div>'; }).join('') + '</div></div>' +
-      '<div class="rbtns stg" style="--i:3"><button class="btn primary press" data-roomgo="' + r + '">' + I.play + 'Kerjakan 1 tugas</button><button class="btn press" data-roomadd="' + r + '">' + I.plus + 'Tugas</button></div>';
+      '<div class="rbtns stg" style="--i:3"><button class="btn primary press" data-roomgo="' + r + '">' + I.play + 'Kerjakan 1 tugas</button><button class="btn press" data-doroom="' + r + '">✓ Catat</button><button class="btn press" data-roomadd="' + r + '">' + I.plus + 'Tugas</button></div>';
     var main = '', side = '', full = '', i = 4;
+    var rdl = deadlines(90).filter(function (d) { return d.r === r; });
+    if (rdl.length) html += '<div class="sec stg" style="--i:3"><h3>Tenggat di ruang ini</h3><span class="lnk">' + rdl.length + '</span></div>' + dlStrip(3, rdl);
     if (r === 'khot') {
       var g = items(r, 'gaya'), lb = items(r, 'lomba').sort(function (a, b) { return (a.tanggal || '9').localeCompare(b.tanggal || '9'); });
       main += secHead('Perjalanan khot', 'gaya', i++) + '<div class="ggrid">' + g.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>';
@@ -1559,10 +1668,16 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       main += secHead('Catatan bimbingan', 'catatan', i++) + '<div class="ilist">' + (ct.length ? ct.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Catat masukan dosen pembimbing setiap selesai bimbingan, supaya revisi tidak terlupa.', i)) + '</div>';
       side += secHead('Tahapan menuju lulus', 'tahap', i++) + (th.length ? tahapList(th, i) : hintBox('Belum ada tahapan.', i));
     } else if (r === 'abdi') {
-      var v = items(r, 'video').sort(function (a, c) { return (a.status === 'Tayang') - (c.status === 'Tayang') || (a.tanggal || '9').localeCompare(c.tanggal || '9'); }), am = items(r, 'amanah');
-      main += secHead('Proyek multimedia', 'video', i++) + '<div class="ilist">' + (v.length ? v.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Tambahkan video yang sedang dikerjakan (misalnya Video PG). Geser tahapnya dari Ide sampai Tayang.', i)) + '</div>';
+      var byDate = function (a, c) { return (a.tanggal || '9').localeCompare(c.tanggal || '9'); };
+      var vAll = items(r, 'video'), v = vAll.filter(function (x) { return x.status !== 'Tayang'; }).sort(byDate), vDone = vAll.filter(function (x) { return x.status === 'Tayang'; });
+      var amAll = items(r, 'amanah'), amDl = amAll.filter(function (x) { return x.tanggal && x.status !== 'Selesai'; }).sort(byDate), amRun = amAll.filter(function (x) { return !x.tanggal && x.status !== 'Selesai'; }), amDone = amAll.filter(function (x) { return x.status === 'Selesai'; });
+      var fold = function (label, list) { return list.length ? '<details class="fold"><summary>▸ ' + label + ' (' + list.length + ')</summary><div class="ilist">' + list.map(function (x) { return itemCard(x, 0); }).join('') + '</div></details>' : ''; };
+      main += secHead('Proyek multimedia', 'video', i++) + '<div class="ilist">' + (v.length ? v.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Tambahkan video yang sedang dikerjakan (misalnya Video PG), isi deadline-nya, lalu tekan <b>Rencana mundur</b> supaya tiap tahap jadi tugas.', i)) + '</div>' + fold('Sudah tayang', vDone);
       i += v.length;
-      main += secHead('Amanah & tugas rutin', 'amanah', i++) + '<div class="ilist">' + (am.length ? am.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Catat amanah pengabdianmu: mengajar, kepanitiaan, asrama, multimedia, dan urusan pribadi.', i)) + '</div>';
+      main += secHead('Amanah bertenggat', 'amanah', i++) + '<div class="ilist">' + (amDl.length ? amDl.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Amanah yang punya tanggal (kepanitiaan, laporan, acara) akan muncul di sini lengkap dengan cincin hitung mundur.', i)) + '</div>';
+      i += amDl.length;
+      side += secHead('Rutin & berjalan', 'amanah', i++) + '<div class="ilist">' + (amRun.length ? amRun.map(function (x, k) { return itemCard(x, i + k); }).join('') : hintBox('Catat amanah rutin tanpa tenggat: mengajar, asrama, piket, dan urusan pribadi.', i)) + '</div>' + fold('Amanah selesai', amDone);
+      i += amRun.length;
     } else {
       var sk = items(r, 'skill'), al = items(r, 'alat'), mt = items(r, 'materi'), gr = items(r, 'gear');
       main += secHead('Skill motion graphics', 'skill', i++) + '<div class="ilist">' + sk.map(function (x, k) { return itemCard(x, i + k); }).join('') + '</div>';
@@ -1745,6 +1860,128 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       (skipped.length < 1 ? '<button class="btn press" id="pkSkip">Lewati (sekali saja)</button>' : '<p class="muted" style="text-align:center;font-size:14px">Sudah melewati sekali. Mulai saja, 5 menit pertama yang paling berat 💪</p>');
     $('pkGo').onclick = function () { sheet(null); startFocus(t, mins); };
     if ($('pkSkip')) $('pkSkip').onclick = function () { skipped.push(t.id); buzz(); showPick(); };
+  }
+
+  /* ================= "aku tahu mau ngapain" =================
+     mode 'start' = buat/ambil tugas lalu timer jalan; mode 'log' = catat yang sudah dikerjakan
+     (tugas + baris Log, jadi tetap masuk heatmap, laporan, dan target bulanan). */
+  var doCtx = { taskId: '', itemId: '', pid: '' };
+  var DO_DURS = [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam'], [120, '2 jam']];
+  function withPre(pre, s) { return pre && s.toLowerCase().indexOf(pre.trim().toLowerCase()) === 0 ? s : pre + s; }
+  function roomOfPid(pid) { return ROOM_ORDER.filter(function (r) { var p = roomProj(r); return ROOMS[r].pid.indexOf(pid) >= 0 || (p && p.id === pid); })[0] || ''; }
+  function nextStage(it) {
+    if (!it) return '';
+    if (it.jenis === 'lomba') { var li = lombaIdx(it.status); return li < LSTAGE.length - 1 ? LSTAGE[li + 1] : ''; }
+    if (it.jenis === 'video') { var stg = SCHEMA.video.f[2][3], k = Math.max(0, stg.indexOf(it.status)); return k < stg.length - 1 ? stg[k + 1] : ''; }
+    return '';
+  }
+  function openDo(mode, pid) {
+    buzz();
+    var ps = projs(), rp = view === 'room' ? roomProj(roomId) : null;
+    pid = pid || (rp && rp.id) || (ps[0] && ps[0].id);
+    doCtx = { taskId: '', itemId: '', pid: pid };
+    chips('doMode', [['start', '▶ Mulai sekarang'], ['log', '✓ Sudah kukerjakan']], mode || 'start');
+    chips('doProj', ps.map(function (p) { return [p.id, '<span class="dot" style="background:' + esc(p.warna) + '"></span>' + esc(p.nama)]; }), pid);
+    chips('doDur', DO_DURS, 25);
+    chips('doStat', [['done', 'Selesai'], ['lanjut', 'Masih lanjut nanti']], 'done');
+    $('doTitle').value = ''; $('doDate').value = today();
+    doRefresh(); sheet('shDo');
+  }
+  function doRefresh() {
+    var mode = chipVal('doMode') || 'start', pid = chipVal('doProj');
+    if (pid !== doCtx.pid) { doCtx.taskId = ''; doCtx.itemId = ''; doCtx.pid = pid; }
+    $('doLogBox').classList.toggle('hidden', mode !== 'log');
+    $('doDurLbl').textContent = mode === 'log' ? 'Berapa lama tadi?' : 'Mau berapa lama?';
+    $('btnDo').innerHTML = mode === 'log' ? '✓ Simpan catatan' : I.play + 'Mulai timer';
+    var r = roomOfPid(pid), sug = [];
+    openTasks().filter(function (t) { return t.proyekId === pid; }).sort(function (a, b) { return score(b).s - score(a).s; }).slice(0, 4)
+      .forEach(function (t) { sug.push({ k: 't', id: t.id, judul: t.judul, sub: t.deadline ? fmtDL(t.deadline) : (t.durasi || 25) + ' mnt' }); });
+    if (r) items(r).filter(function (it) { return ['video', 'lomba', 'bab', 'materi', 'amanah'].indexOf(it.jenis) >= 0 && !itemDone(it) && it.status !== 'ACC'; })
+      .sort(function (a, b) { return (a.tanggal || '9').localeCompare(b.tanggal || '9'); }).slice(0, 4)
+      .forEach(function (it) { sug.push({ k: 'i', id: it.id, judul: (it.jenis === 'bab' ? (it.kategori || 'Bab') + ' · ' : '') + it.judul, sub: (it.status || SCHEMA[it.jenis].label) + (it.tanggal ? ' · ' + fmtDL(it.tanggal) : '') }); });
+    $('doSug').innerHTML = sug.length ? '<small class="muted" style="font-size:12px;margin:2px 2px 0">Atau pilih yang sudah ada:</small>' + sug.map(function (s) {
+      var on = (s.k === 't' && s.id === doCtx.taskId) || (s.k === 'i' && s.id === doCtx.itemId);
+      return '<button class="press' + (on ? ' on' : '') + '" data-dosug="' + s.k + ':' + esc(s.id) + '">' + (s.k === 't' ? I.bolt : '◆') + '<span>' + esc(s.judul) + '</span><small>' + esc(s.sub) + '</small></button>';
+    }).join('') : '';
+    var it = doCtx.itemId ? state.Item.find(function (x) { return x.id === doCtx.itemId; }) : null, ns = mode === 'log' ? nextStage(it) : '';
+    $('doAdvBox').classList.toggle('hidden', !ns);
+    if (ns) chips('doAdv', [['adv', 'Sekalian geser tahap ke ' + ns]], '');
+  }
+  ['doMode', 'doProj', 'doDur', 'doStat'].forEach(function (id) { bindChips(id, false); });
+  bindChips('doAdv', true);
+  $('doMode').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
+  $('doProj').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
+  $('doSug').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dosug]'); if (!b) return; buzz();
+    var k = b.dataset.dosug.slice(0, 1), id = b.dataset.dosug.slice(2);
+    if (k === 't') {
+      var t = state.Tugas.find(function (x) { return x.id === id; }); doCtx.taskId = id; doCtx.itemId = '';
+      $('doTitle').value = t.judul;
+      if (DO_DURS.some(function (d) { return String(d[0]) === String(t.durasi); })) chips('doDur', DO_DURS, num(t.durasi, 25));
+    } else {
+      var it = state.Item.find(function (x) { return x.id === id; }); doCtx.itemId = id; doCtx.taskId = '';
+      $('doTitle').value = withPre(it.jenis === 'video' ? 'Video ' : it.jenis === 'lomba' ? 'Lomba ' : it.jenis === 'bab' ? (it.kategori || 'Bab') + ' · ' : '', it.judul);
+    }
+    doRefresh();
+  });
+  $('doTitle').addEventListener('input', function () {
+    if (!doCtx.taskId) return;
+    var t = state.Tugas.find(function (x) { return x.id === doCtx.taskId; });
+    if (!t || t.judul !== $('doTitle').value) { doCtx.taskId = ''; doRefresh(); }
+  });
+  $('btnDo').onclick = function () {
+    var mode = chipVal('doMode') || 'start', pid = chipVal('doProj'), title = $('doTitle').value.trim(), mins = num(chipVal('doDur'), 25);
+    if (!pid) { toast('Pilih ruang / proyeknya dulu'); return; }
+    if (!title) { toast('Tulis dulu kegiatannya'); $('doTitle').focus(); return; }
+    var t = doCtx.taskId ? state.Tugas.find(function (x) { return x.id === doCtx.taskId; }) : null;
+    var it = doCtx.itemId ? state.Item.find(function (x) { return x.id === doCtx.itemId; }) : null;
+    if (!t) { t = mkTask(pid, title, mins, 'berat', 'bebas', ''); if (it) t.catatan = 'Terkait: ' + it.judul; }
+    if (mode === 'start') { upsert('Tugas', t); sheet(null); render(false); startFocus(t, mins); return; }
+    var ds = $('doDate').value || today(), done = chipVal('doStat') !== 'lanjut', n = new Date();
+    var nt = Object.assign({}, t, { menitFokus: String(num(t.menitFokus, 0) + mins) });
+    if (done) { nt.status = 'done'; nt.selesaiPada = ds; }
+    upsert('Tugas', nt);
+    var logId = uid('l');
+    upsert('Log', { id: logId, tugasId: nt.id, proyekId: nt.proyekId, tanggal: ds, menit: String(mins), waktu: ds === today() ? pad(n.getHours()) + ':' + pad(n.getMinutes()) : '' });
+    if (it && chipVal('doAdv', true).length) advanceItem(it.id, true);
+    sheet(null); render(false); buzz(25);
+    if (done) { confetti(); ding(true); }
+    toast('✓ Tercatat: ' + fmtMin(mins) + (ds === today() ? ' hari ini' : ''));
+    var lr = ['khot', 'edit'].filter(function (k) { var rp = roomProj(k); return rp && rp.id === nt.proyekId; })[0];
+    if (lr) setTimeout(function () { openItem(null, 'latihan', lr, { id: 'lt-' + logId, progres: String(mins), tanggal: ds }); $('itHead').textContent = 'Catat latihan ini? (boleh dilewati)'; }, done ? 1300 : 700);
+  };
+
+  /* geser tahap video / lomba satu langkah */
+  function advanceItem(id, quiet) {
+    var it = state.Item.find(function (q) { return q.id === id; }), ns = nextStage(it); if (!ns) return;
+    upsert('Item', Object.assign({}, it, { status: ns })); buzz(20);
+    if (ns === 'Tayang' || ns === 'Terkirim') confetti();
+    if (!quiet) { toast((it.jenis === 'lomba' ? 'Proses: ' : 'Tahap: ') + ns); render(false); }
+  }
+  /* rencana mundur: pecah tahap yang tersisa jadi tugas dengan tenggat bertahap sebelum deadline */
+  var PLAN = {
+    lomba: { pre: 'Lomba ', stages: ['Sketching', 'Tashih', 'Tanfidz', 'Tartish', 'Terkirim'], nama: { Terkirim: 'Kirim karya' }, alat: { Terkirim: 'bebas' }, alat0: 'khot', idx: function (s) { return LSTAGE.indexOf(s); }, cur: function (it) { return lombaIdx(it.status); } },
+    video: { pre: 'Video ', stages: ['Naskah', 'Syuting', 'Editing', 'Revisi'], nama: {}, alat: { Syuting: 'kamera' }, alat0: 'laptop', idx: function (s) { return SCHEMA.video.f[2][3].indexOf(s); }, cur: function (it) { return Math.max(0, SCHEMA.video.f[2][3].indexOf(it.status)); } }
+  };
+  function planBack(id) {
+    var it = state.Item.find(function (q) { return q.id === id; }), P = it && PLAN[it.jenis]; if (!P) return;
+    if (!it.tanggal) { toast('Isi dulu deadline-nya, lalu tekan Rencana mundur lagi'); openItem(id); return; }
+    var cur = P.cur(it), rest = P.stages.filter(function (s) { return P.idx(s) >= Math.max(cur, 1); });
+    var rp = roomProj(it.ruang), pid = rp ? rp.id : ''; if (!rest.length || !pid) return;
+    var total = daysLeft(it.tanggal), D = parseD(it.tanggal), n = rest.length;
+    var base = total >= 1 ? addDays(D, -1) : total === 0 ? D : parseD(today());
+    var span = Math.max(0, total - 1), roomy = span >= 4 * n; // cukup waktu → jarak 4 hari mundur dari H-1; kalau mepet → dibagi rata sampai H-1
+    var rows = [];
+    rest.forEach(function (s, k) {
+      var due = total < 1 ? base : roomy ? addDays(base, -(n - 1 - k) * 4) : addDays(parseD(today()), Math.round((k + 1) * span / n)); if (due < parseD(today())) due = parseD(today());
+      var judul = withPre(P.pre, it.judul) + ' · ' + (P.nama[s] || s);
+      if (state.Tugas.some(function (t) { return t.proyekId === pid && t.judul === judul && t.status !== 'done'; })) return;
+      var t = mkTask(pid, judul, 45, 'berat', P.alat[s] || P.alat0, dstr(due)); t.catatan = 'Rencana mundur · ' + (it.link || it.judul);
+      rows.push(t);
+    });
+    if (!rows.length) { toast('Semua tahap sudah punya tugas'); return; }
+    upsertMany('Tugas', rows); buzz(20); render(false);
+    toast('🗓 ' + rows.length + ' tugas dibuat: ' + rows.map(function (t) { return t.deadline.slice(8, 10) + '/' + t.deadline.slice(5, 7); }).join(' → '));
   }
 
   /* ================= timer fokus ================= */
@@ -1933,10 +2170,12 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if ((x = e.target.closest('[data-room]')) && x.closest('.roompills')) { roomId = x.dataset.room; ls('fk_room', roomId); buzz(); render(true); placeNav(); return; }
     if ((x = e.target.closest('[data-roomgo]'))) { roomGo(x.dataset.roomgo); return; }
     if ((x = e.target.closest('[data-roomadd]'))) { var rp = roomProj(x.dataset.roomadd); openTask(null, { proyekId: rp && rp.id }); return; }
-    if ((x = e.target.closest('[data-advance]'))) { var vi = state.Item.find(function (q) { return q.id === x.dataset.advance; }), stg = SCHEMA.video.f[2][3], nk = Math.min(stg.length - 1, Math.max(0, stg.indexOf(vi.status)) + 1); upsert('Item', Object.assign({}, vi, { status: stg[nk] })); buzz(20); if (stg[nk] === 'Tayang') confetti(); toast('Tahap: ' + stg[nk]); render(false); return; }
+    if ((x = e.target.closest('[data-advance]'))) { advanceItem(x.dataset.advance); return; }
+    if ((x = e.target.closest('[data-plan]'))) { planBack(x.dataset.plan); return; }
+    if ((x = e.target.closest('[data-menu]'))) { var mn = x.dataset.menu; sheet(null); setTimeout(function () { if (mn === 'task') openTask(null); else openDo(mn); }, 140); return; }
+    if ((x = e.target.closest('[data-doroom]'))) { var dp = roomProj(x.dataset.doroom); openDo('start', dp && dp.id); return; }
     if ((x = e.target.closest('[data-settarget]'))) { var tr0 = x.dataset.settarget; if (tr0 === 'tesis' && x.classList.contains('ringbtn')) return; /* cincin Tesis = progres bab */ var ex = state.Item.find(function (q) { return q.id === 'target-' + tr0; }); openItem(ex ? ex.id : null, 'target', tr0); return; }
-    if ((x = e.target.closest('[data-advlomba]'))) { var lm = state.Item.find(function (q) { return q.id === x.dataset.advlomba; }), ni = Math.min(LSTAGE.length - 1, lombaIdx(lm.status) + 1); upsert('Item', Object.assign({}, lm, { status: LSTAGE[ni] })); buzz(20); if (LSTAGE[ni] === 'Terkirim') confetti(); toast('Proses: ' + LSTAGE[ni]); render(false); return; }
-    if ((x = e.target.closest('[data-lomba2task]'))) { var lo = state.Item.find(function (q) { return q.id === x.dataset.lomba2task; }), kp = roomProj('khot'); var nt = mkTask(kp ? kp.id : '', 'Kerjakan karya lomba: ' + lo.judul, 45, 'berat', 'khot', lo.tanggal ? dstr(addDays(parseD(lo.tanggal), -2)) : ''); nt.catatan = lo.link || ''; upsert('Tugas', nt); toast('Tugas lomba ditambahkan (deadline 2 hari sebelum batas)'); render(false); return; }
+    if ((x = e.target.closest('[data-advlomba]'))) { advanceItem(x.dataset.advlomba); return; }
     if ((x = e.target.closest('[data-home]'))) { homeTab = x.dataset.home; buzz(); render(true); return; }
     if ((x = e.target.closest('[data-sm]'))) { schedMode = x.dataset.sm; buzz(); render(true); return; }
     if ((x = e.target.closest('[data-pt]'))) { projTab = x.dataset.pt; buzz(); render(true); return; }
@@ -1948,7 +2187,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     if ((x = e.target.closest('[data-slot]'))) { openSlot(x.dataset.slot); return; }
     if ((x = e.target.closest('[data-act]'))) {
       var a = x.dataset.act;
-      if (a === 'settings') openSettings(); else if (a === 'free') openFree(); else if (a === 'add') openTask(null); else if (a === 'addproj') openProj(null);
+      if (a === 'settings') openSettings(); else if (a === 'free') openFree(); else if (a === 'do') openDo('start'); else if (a === 'add') openTask(null); else if (a === 'addproj') openProj(null);
       else if (a === 'toggledone') { showDone = !showDone; render(false); } else if (a === 'sync') load().then(function () { toast('Jadwal dimuat ulang'); });
     }
   });
@@ -1959,7 +2198,8 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     s.className = 'rip'; s.style.width = s.style.height = d + 'px'; s.style.left = (e.clientX - r.left - d / 2) + 'px'; s.style.top = (e.clientY - r.top - d / 2) + 'px';
     b.appendChild(s); setTimeout(function () { s.remove(); }, 650);
   }, { passive: true });
-  $('fab').onclick = function () { buzz(); openTask(null); };
+  $('fab').onclick = function () { buzz(); sheet('shAdd'); };
+  $('sideDo').onclick = function () { openDo('start'); };
   $('sideAdd').onclick = function () { openTask(null); };
   $('sideFree').onclick = openFree;
   window.addEventListener('resize', function () { placeNav(); placeSeg('schedSeg'); placeSeg('projSeg'); });

@@ -89,6 +89,16 @@ Aplikasi memilihkan **satu** tugas berdasarkan:
 
 Kamu boleh **melewati sekali saja**, supaya tidak kembali ke kebiasaan memilih-milih.
 
+## Tombol "Aku tahu mau ngapain" (baru di v8)
+
+Untuk saat kamu **sudah tahu** mau mengerjakan apa. Ada di Beranda (di bawah "Aku lagi kosong"), di tombol **+**, di tombol **✓ Catat** di setiap ruang, dan di samping kiri desktop.
+- **▶ Mulai sekarang**: pilih ruang, tulis kegiatannya (atau ketuk tugas/proyek yang sudah ada), pilih lamanya → timer langsung jalan.
+- **✓ Sudah kukerjakan**: catat kegiatan yang sudah selesai (boleh tanggal kemarin). Kalau yang dipilih video/lomba, bisa sekalian **geser tahapnya**.
+Semua masuk ke heatmap, Laporan, dan target hari aktif bulanan.
+
+## Tenggat terdekat (baru di v8)
+Beranda menampilkan **cincin hitung mundur** untuk semua tenggat 2 bulan ke depan (lomba, video, amanah, tahapan tesis, dan tugas berdeadline). Merah = ≤ 3 hari, kuning = ≤ 7 hari, hijau = masih lama. Ketuk cincin untuk membuka kartunya.
+
 ## Tips menulis tugas yang bagus
 - Mulai dengan kata kerja dan buat spesifik: *"Tulis 300 kata subbab 2.3"*, bukan *"Tesis"*.
 - Usahakan **≤ 45 menit**. Kalau lebih, pecah jadi beberapa tugas.
@@ -102,9 +112,9 @@ Setelah mengedit, pilih **Terapkan → Kelola deployment → ✏️ → Versi: B
 
 | Ruang | Isinya |
 |---|---|
-| **Kaligrafi** | 6 jenis khot (Riq'ah, Diwany, Diwany Jaly, Nasta'liq, Naskhi, Tsulust) dengan status, progres %, dan catatan "sampai mana pelajarannya"; **Perlombaan** (tabel di desktop): nama lomba, batas, gaya, link web, **file lampiran (PDF/Word/gambar)**, dan proses pengerjaan Daftar → Sketching → Tashih → Tanfidz → Tartish → Terkirim → Pengumuman; tombol "Jadikan tugas" otomatis membuat tugas berdeadline 2 hari sebelum batas lomba |
+| **Kaligrafi** | 6 jenis khot (Riq'ah, Diwany, Diwany Jaly, Nasta'liq, Naskhi, Tsulust) dengan status, progres %, dan catatan "sampai mana pelajarannya"; **Perlombaan** (tabel di desktop): nama lomba, batas, gaya, link web, **file lampiran (PDF/Word/gambar)**, dan proses pengerjaan Daftar → Sketching → Tashih → Tanfidz → Tartish → Terkirim → Pengumuman; tombol **"Rencana mundur"** memecah tahap yang tersisa (Sketching → … → Kirim karya) jadi tugas dengan tenggat bertahap sampai H-1; setiap lomba punya **cincin hitung mundur** sisa hari |
 | **Tesis** | 5 bab (status Belum mulai → Draf → Bimbingan → Revisi → ACC, progres %, catatan, link/file bab); persentase total tesis; **tahapan menuju lulus** (seminar proposal → sidang → yudisium → publikasi) dengan hitung mundur ke sidang; **catatan bimbingan** |
-| **Pengabdian** | Proyek multimedia (misalnya Video PG) dengan tahap Ide → Naskah → Syuting → Editing → Revisi → Tayang, plus amanah & tugas rutin (mengajar, kepanitiaan, asrama, pribadi) |
+| **Pengabdian** | Proyek multimedia (misalnya Video PG) dengan tahap Ide → Naskah → Syuting → Editing → Revisi → Tayang, cincin hitung mundur, dan tombol **"Rencana mundur"**; amanah dibagi **bertenggat** (dengan cincin) dan **rutin & berjalan**; yang sudah tayang/selesai dilipat di bawah |
 | **Editing Video** | Skill motion graphics (bintang & progres), software (After Effects, Premiere, DaVinci Resolve, CapCut), progres belajar (kursus/tutorial + link), dan penunjang performa (hardware, plugin, preset, aset) |
 
-Setiap ruang punya tombol **"Kerjakan 1 tugas"** yang langsung memulai timer untuk tugas terpenting di ruang itu. Semua isi ruang tersimpan di tab **Item** pada spreadsheet, jadi Claude bisa membaca dan memperbaruinya (misalnya: *"update progres Bab 2 jadi 60%, catatannya subbab 2.4 belum"*).
+Setiap ruang punya tombol **"Kerjakan 1 tugas"** (timer untuk tugas terpenting), **"✓ Catat"** (catat kegiatan di ruang itu), dan deretan **"Tenggat di ruang ini"**. Semua isi ruang tersimpan di tab **Item** pada spreadsheet, jadi Claude bisa membaca dan memperbaruinya (misalnya: *"update progres Bab 2 jadi 60%, catatannya subbab 2.4 belum"*).
