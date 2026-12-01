@@ -55,7 +55,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .muted{color:var(--sub)}
 
 /* pills */
-.pills{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px}
+.pills{display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:6px 4px;margin:-4px -4px}
 .pills::-webkit-scrollbar{display:none}
 .pill{padding:8px 16px;border-radius:99px;border:1.5px solid var(--ink);font-size:14px;font-weight:600;white-space:nowrap;transition:background .25s var(--ease),color .25s var(--ease)}
 .pill.on{background:var(--ink);color:var(--bg)}
@@ -164,7 +164,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .dlr .arc{transition:stroke-dashoffset 1.1s var(--ease)}
 .dlr>b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;font-weight:800;line-height:1;color:var(--ink)}
 .dlr>b>small{font-size:8.5px;font-weight:700;color:var(--sub);margin-top:2px;letter-spacing:.1px}
-.dlstrip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dlstrip{display:flex;gap:10px;overflow-x:auto;padding:12px 8px 28px;margin:-10px -8px -18px;scroll-snap-type:x proximity;scroll-padding-inline:8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .dlstrip::-webkit-scrollbar{display:none}
 .dlcard{flex:0 0 116px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--dc);border-radius:20px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .dlcard>b{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -659,7 +659,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   .side .sfree span{font-size:13px;opacity:.9}
   .side .sfoot{margin-top:auto;display:flex;flex-direction:column;gap:4px}
   .side .sfoot button{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:12px;color:var(--sub);font-weight:600}
-  .main{margin-left:250px;max-width:1240px;padding:30px 40px 40px}
+  .main{margin-left:250px;max-width:none;padding:30px clamp(28px,3vw,56px) 40px}
   #v-rep .heat{max-width:560px;margin:0 auto}
   .nav,.fab-m{display:none}
   .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
@@ -680,6 +680,13 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   .desk-only{display:flex!important}
 }
 @media (max-width:999px){.desk-only{display:none!important}}
+/* layar lebar: Beranda jadi 3 kolom (kolom kanan dipecah: performa+ruang | 3 hal+capek) */
+@media (min-width:1600px){
+  .grid2.home{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,2vw,40px)}
+  .homeR{display:contents}
+  .hr1,.hr2{position:sticky;top:24px}
+  .grid2{gap:clamp(28px,2vw,40px)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -885,7 +892,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v11</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v12</p>
 </div>
 
 <!-- Layar fokus -->
@@ -1292,7 +1299,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
     var right =
       '<div class="sec stg" style="--i:6"><h3>Performa fokus</h3><span class="lnk">12 minggu</span></div>' +
       '<div class="card perf stg" style="--i:7"><div class="l"><b>Minggu ini<span class="big"><span data-count="' + lastN(7).reduce(function (a, x) { return a + minutesOn(x); }, 0) + '">0</span> mnt</span></b>' + weekDelta() + '<button class="btn-dark press" data-go="rep">Lihat laporan</button></div>' + heatmap() + '</div>' +
-      '<div class="sec stg" style="--i:8"><h3>Ruang fokus</h3><button class="lnk" data-go="room">Buka</button></div>' + miniRooms(8) +
+      '<div class="sec stg" style="--i:8"><h3>Ruang fokus</h3><button class="lnk" data-go="room">Buka</button></div>' + miniRooms(8) + '</div><div class="hr2">' +
       '<div class="sec stg" style="--i:8"><h3>3 hal terpenting</h3>' + (top.length ? '<button class="lnk" data-go="proj" data-ptab="tasks">Lihat semua</button>' : '') + '</div>' +
       '<div class="tlist">' + (top.length ? top.map(function (t, i) { return taskRow(t, 9 + i); }).join('') :
         '<div class="card emptyx stg" style="--i:9"><p>Kalau hari ini cuma sempat <b>3 hal</b>, ini dia — dipilih otomatis dari <b>prioritas proyek</b> dan <b>deadline terdekat</b>.</p><p class="muted">Muncul setelah kamu punya tugas. Isi Ruang Fokus (lomba, video, bab) tidak dihitung di sini — pakai <b>Rencana mundur</b> di kartunya untuk mengubahnya jadi tugas.</p>' +
@@ -1300,7 +1307,7 @@ body[data-view=room]{--amb1:color-mix(in srgb,var(--roomc,#e0603f) 22%,transpare
       (light.length ? '<div class="sec stg" style="--i:12"><h3>Capek? Ganti scroll dengan ini</h3></div><div class="tlist">' + light.map(function (t, i) { return taskRow(t, 13 + i); }).join('') + '</div>'
         : top.length ? '<button class="addlink press stg" style="--i:12;margin-top:10px" data-act="addlight">' + I.plus + 'Tugas ringan ≤ 15 mnt — pengganti scroll saat capek</button>' : '');
 
-    $('v-home').innerHTML = '<div class="grid2"><div>' + left + agendaHtml + '</div><div class="sticky">' + right + '</div></div>';
+    $('v-home').innerHTML = '<div class="grid2 home"><div>' + left + agendaHtml + '</div><div class="sticky homeR"><div class="hr1">' + right + '</div></div></div>';
   }
 
   function weekStart(ds) { var d = parseD(ds), wd = (d.getDay() + 6) % 7; return addDays(d, -wd); }
