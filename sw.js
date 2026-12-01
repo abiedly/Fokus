@@ -1,6 +1,6 @@
 // Fokus — service worker: aplikasi tetap terbuka walau sinyal jelek,
 // dan selalu mengambil versi terbaru di latar belakang.
-const CACHE = 'fokus-v3c';
+const CACHE = 'fokus-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
