@@ -71,6 +71,19 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stro
 .datehero .r{border-left:1.5px solid var(--line);padding-left:16px;display:flex;flex-direction:column;justify-content:center;min-width:120px}
 .datehero .r .t{font-size:26px;font-weight:500;font-variant-numeric:tabular-nums}
 .datehero .r .s{color:var(--sub);font-size:13px}
+.dayring{display:flex;align-items:center;gap:8px;margin-top:8px;text-align:left}
+.dayring .ring b{font-size:13px}
+.dayring span{display:flex;flex-direction:column;line-height:1.15}
+.dayring small{font-size:11px;color:var(--sub);font-weight:600}
+.dayring span b{font-size:13px;font-weight:700}
+.resume{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--rc);border-radius:20px;padding:12px 14px}
+.resume .ic{width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--rc) 18%,transparent);color:var(--rc);display:grid;place-items:center;flex:0 0 36px}
+.resume .ic svg{width:16px;height:16px;fill:currentColor}
+.resume .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.resume .b small{font-size:11.5px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume .b b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume .m{font-weight:800;font-size:14px;text-align:right;white-space:nowrap;display:flex;flex-direction:column}
+.resume .m small{font-size:11px;color:var(--sub);font-weight:600}
 
 /* hero kosong */
 .hero{position:relative;overflow:hidden;width:100%;text-align:left;background:var(--dark);color:var(--dark-ink);border-radius:26px;padding:20px;display:flex;align-items:center;gap:14px;margin-top:16px}
@@ -284,6 +297,11 @@ textarea.inp{min-height:90px;resize:vertical}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 10px}
 .row2{display:flex;gap:10px}.row2>*{flex:1}
+.trange{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
+.trange label{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--sub)}
+.trange>span{padding-bottom:15px;color:var(--sub);font-weight:700}
+.trout{font-size:13px;font-weight:700;color:var(--teal);margin:6px 2px 0;min-height:0}
+.trout:empty{display:none}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 16px;border-radius:18px;background:var(--bg);border:1.5px solid var(--line);font-weight:700;width:100%;margin-top:10px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.danger{background:transparent;border-color:transparent;color:var(--rose)}
@@ -616,7 +634,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
    Pakai properti `translate`/`scale` (bukan `transform`) supaya tidak bentrok dengan animasi masuk & :active. */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
   .press,.btn,.chip,.pill,.lnk,.addlink,.task,.ag,.gaya,.mroom,.tile,.kpi,.irow,.lcard,.attile,.ev,.dlcard,.kcard,.tr2,.sfree,.fab,.round,.ringbtn,.menu3 button,.dosug button,#sideNav button,#navPill button,.lproc~.acts button,.acts button,.acts a{transition:translate .35s var(--spring),scale .35s var(--spring),box-shadow .35s var(--ease),background .2s,opacity .35s,transform .3s var(--ease),max-height .4s var(--ease),padding .4s var(--ease),margin .4s var(--ease)}
-  .task:hover,.ag:hover,.gaya:hover,.mroom:hover,.tile:hover,.kpi:hover,.irow:hover,.lcard:hover,.attile:hover,.ev:hover,.dlcard:hover,.kcard:hover,.plist .card:hover,.menu3 button:hover,.sfree:hover{translate:0 -4px;scale:1.015;box-shadow:0 16px 36px rgba(29,27,25,.16);z-index:2}
+  .resume:hover,.task:hover,.ag:hover,.gaya:hover,.mroom:hover,.tile:hover,.kpi:hover,.irow:hover,.lcard:hover,.attile:hover,.ev:hover,.dlcard:hover,.kcard:hover,.plist .card:hover,.menu3 button:hover,.sfree:hover{translate:0 -4px;scale:1.015;box-shadow:0 16px 36px rgba(29,27,25,.16);z-index:2}
   .hero:hover{translate:0 -4px;scale:1.012;box-shadow:0 20px 44px rgba(29,27,25,.22)}
   .hero:hover .go{scale:1.12}
   .hero .go{transition:scale .35s var(--spring)}
@@ -769,6 +787,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     <h3>Oke, ada waktu berapa lama?</h3>
     <div class="freebox" id="pkFree"></div>
     <div class="chips" id="pkTime"></div>
+    <div class="trange hidden" id="pkRange"><label>Dari jam<input type="time" id="pkFrom" class="inp" step="300"></label><span>–</span><label>Sampai jam<input type="time" id="pkTo" class="inp" step="300"></label></div><div class="trout" id="pkRangeOut"></div>
     <label class="f">Kondisimu sekarang</label>
     <div class="chips" id="pkEnergy"></div>
     <label class="f">Ada apa di dekatmu?</label>
@@ -796,7 +815,8 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <input id="tkDeadline" type="date" class="inp">
   <div id="tkIngatBox"><label class="f">Ingatkan aku</label><div id="tkIngatWrap"></div></div>
   <label class="f">Jadwalkan ke kalender (opsional)</label>
-  <div class="row2"><input id="tkDate" type="date" class="inp"><input id="tkTime" type="time" class="inp" step="300"></div>
+  <input id="tkDate" type="date" class="inp">
+  <div class="trange" id="tkRange"><label>Jam mulai<input id="tkTime" type="time" class="inp" step="300"></label><span>–</span><label>Jam selesai<input id="tkEnd" type="time" class="inp" step="300"></label></div><div class="trout" id="tkRangeOut"></div>
   <p class="muted" id="tkCalNote" style="font-size:12.5px;margin:6px 2px 0"></p>
   <label class="f" for="tkNote">Catatan (opsional)</label>
   <input id="tkNote" class="inp" placeholder="Link, halaman, dll.">
@@ -837,6 +857,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <div id="doAdvBox" class="hidden"><div class="chips" id="doAdv" style="margin-top:10px"></div></div>
   <label class="f" id="doDurLbl">Mau berapa lama?</label>
   <div class="chips" id="doDur"></div>
+  <div class="trange hidden" id="doRange"><label id="doFromL">Dari jam<input type="time" id="doFrom" class="inp" step="300"></label><span id="doDash">–</span><label>Sampai jam<input type="time" id="doTo" class="inp" step="300"></label></div><div class="trout" id="doRangeOut"></div>
   <div id="doLogBox" class="hidden">
     <label class="f" for="doDate">Tanggal</label>
     <input id="doDate" type="date" class="inp">
@@ -901,7 +922,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v15</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v16</p>
 </div>
 
 <!-- Layar fokus -->
@@ -1014,7 +1035,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   var COLORS = ['#8a4f5c', '#e0603f', '#8f96dc', '#9cc27c', '#2f8f9d', '#d9b04a', '#3c3a6e', '#e46f6f'];
   var TOOLS = [['laptop', '💻 Laptop'], ['khot', '✒️ Alat khot'], ['kamera', '📷 Kamera'], ['hp', '📱 Cuma HP'], ['bebas', '✋ Tidak butuh apa-apa']];
   var TOOL_LABEL = { laptop: 'laptop', khot: 'alat khot', kamera: 'kamera', hp: 'HP', bebas: 'bebas' };
-  var DURS = [10, 15, 25, 45, 60, 90];
+  var DURS = [10, 15, 25, 45, 60, 90, 120, 180, 240];
 
   /* ================= data ================= */
   var cfg = { mode: ls('fk_mode') || '', url: ls('fk_url') || '', key: ls('fk_key') || '' };
@@ -1275,6 +1296,30 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   var view = 'home', homeTab = 'today', projTab = 'proj', projFilter = 'aktif', taskFilter = 'all', showDone = false;
   var schedDay = today(), schedMode = 'day';
 
+  /* Beranda: cincin "fokus hari ini" (menit hari ini / target harian fk_daygoal; ketuk untuk ganti target) */
+  var DAY_GOALS = [60, 90, 120, 180, 240];
+  function dayGoal() { var g = num(ls('fk_daygoal'), 120); return DAY_GOALS.indexOf(g) >= 0 ? g : 120; }
+  function dayRing() {
+    var m = minutesOn(today()), g = dayGoal(), pct = Math.min(100, Math.round(m / g * 100));
+    return '<button class="dayring press" data-act="daygoal" aria-label="' + L('Ganti target fokus harian', 'Change daily focus target') + '">' + ring(pct, pct >= 100 ? '#9cc27c' : '#2f8f9d', 46, 5, String(m)) +
+      '<span><small>' + L('fokus hari ini', 'focus today') + '</small><b>/ ' + fmtMin(g) + (pct >= 100 ? ' ✓' : '') + '</b></span></button>';
+  }
+  /* Beranda: "Lanjutkan" — tugas terakhir yang sudah dikerjakan sebagian, satu ketuk untuk melanjutkan timer */
+  function resumeTask() {
+    var logs = state.Log.slice().sort(function (a, b) { return (b.tanggal + (b.waktu || '')).localeCompare(a.tanggal + (a.waktu || '')); });
+    for (var i = 0; i < logs.length && i < 40; i++) {
+      var t = state.Tugas.find(function (x) { return x.id === logs[i].tugasId; });
+      if (t && t.status !== 'done' && num(t.menitFokus, 0) > 0) return t;
+    }
+    return null;
+  }
+  function resumeCard() {
+    var t = resumeTask(); if (!t || timer) return '';
+    var p = proj(t.proyekId), done = num(t.menitFokus, 0), dur = Math.max(num(t.durasi, 25), done + 5), left = Math.max(5, dur - done);
+    return '<button class="resume press stg" style="--i:3;--rc:' + esc(p.warna) + '" data-resume="' + esc(t.id) + '"><span class="ic">' + I.play + '</span>' +
+      '<span class="b"><small>' + L('Lanjutkan', 'Continue') + ' · ' + esc(p.nama) + '</small><b>' + esc(t.judul) + '</b>' + bar(Math.round(done / dur * 100)) + '</span>' +
+      '<span class="m">' + fmtMin(done) + '<small>/ ' + fmtMin(dur) + '</small></span></button>';
+  }
   function greet() { var h = new Date().getHours(); return h < 11 ? L('Selamat pagi', 'Good morning') : h < 15 ? L('Selamat siang', 'Good afternoon') : h < 18 ? L('Selamat sore', 'Good afternoon') : L('Selamat malam', 'Good evening'); }
   function settingsBtn() { return '<button class="round press" data-act="settings" aria-label="Pengaturan">' + I.gear + '</button>'; }
 
@@ -1293,9 +1338,10 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
       '<div class="pills stg" style="--i:1">' + [['today', 'Hari ini'], ['tomorrow', 'Besok'], ['all', 'Semua']].map(function (x) { return '<button class="pill press' + (homeTab === x[0] ? ' on' : '') + '" data-home="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '<button class="pill-add press" data-act="add" aria-label="Tambah">' + I.plus + '</button></div>' +
       '<div class="datehero stg" style="--i:2"><div class="l"><div class="dow">' + HARI[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getDay()] + '</div><div class="d">' + (homeTab === 'tomorrow' ? addDays(d, 1) : d).getDate() + '</div><div class="m">' + BULAN[(homeTab === 'tomorrow' ? addDays(d, 1) : d).getMonth()] + '</div></div>' +
-      '<div class="r"><div class="t" id="clock">' + hm(d) + '</div><div class="s">' + (fi.busy ? 'Sedang ada jadwal' : 'Luang ' + fmtMin(fi.mins)) + '</div></div></div>' +
+      '<div class="r"><div class="t" id="clock">' + hm(d) + '</div>' + (homeTab === 'tomorrow' ? '<div class="s">' + (fi.busy ? 'Sedang ada jadwal' : 'Luang ' + fmtMin(fi.mins)) + '</div>' : dayRing()) + '</div></div>' +
       '<button class="hero press stg" style="--i:3" data-act="free"><span class="ic">' + I.bolt + '</span><span><b>Aku lagi kosong</b><span>' + esc(freeTxt) + '</span></span><span class="go">' + I.arrow + '</span></button>' +
       '<button class="hero hero-do press stg" style="--i:3" data-act="do"><span class="ic">' + I.play + '</span><span><b>Aku tahu mau ngapain</b><span>Mulai timer atau catat kegiatan</span></span><span class="go">' + I.arrow + '</span></button>' +
+      resumeCard() +
       '<div class="sec stg" style="--i:4"><h3>Tenggat terdekat' + info('Semua tenggat <b>2 bulan ke depan</b> dari keempat ruang (lomba, video, amanah, tahapan tesis) dan tugas berdeadline. Angka = sisa hari. <b>Merah</b> ≤ 3 hari, <b>kuning</b> ≤ 7 hari, <b>hijau</b> masih lama. Ketuk kartu untuk membukanya.') + '</h3><span class="lnk">' + deadlines(60).length + ' dalam 2 bulan</span></div>' + dlStrip(4);
 
     var agendaHtml;
@@ -1931,21 +1977,43 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   ['pkTime', 'pkEnergy', 'tkProj', 'tkDur', 'tkEnergy', 'tkTool', 'pjPrio'].forEach(function (id) { bindChips(id, false); });
   bindChips('pkTools', true);
 
+  /* ---- rentang jam "dari – sampai" (seperti Google Calendar) untuk durasi yang lebih panjang ---- */
+  function hhmmAt(ms) { var d = new Date(ms); d.setMinutes(Math.round(d.getMinutes() / 5) * 5, 0, 0); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function toMin(s) { return /^\d\d:\d\d/.test(s || '') ? +s.slice(0, 2) * 60 + +s.slice(3, 5) : null; }
+  function addHHMM(s, m) { var x = toMin(s); if (x === null) return ''; x = ((x + m) % 1440 + 1440) % 1440; return pad(Math.floor(x / 60)) + ':' + pad(x % 60); }
+  function rangeMins(a, b) { var x = toMin(a), y = toMin(b); if (x === null || y === null) return 0; var m = y - x; return m <= 0 ? m + 1440 : m; } // lewat tengah malam dihitung hari berikutnya
+  function rangeOut(p) { var m = rangeMins($(p + 'From').value, $(p + 'To').value); $(p + 'RangeOut').textContent = m ? '= ' + fmtMin(m) : ''; return m; }
+  function rangeToggle(p, chipsId) {
+    var on = chipVal(chipsId) === 'custom';
+    $(p + 'Range').classList.toggle('hidden', !on);
+    if (on) rangeOut(p); else $(p + 'RangeOut').textContent = '';
+    return on;
+  }
+  ['pk', 'do'].forEach(function (p) { ['From', 'To'].forEach(function (k) { $(p + k).addEventListener('input', function () { rangeOut(p); }); }); });
+  var CUSTOM_CHIP = ['custom', L('⏱ Atur jam', '⏱ Set times')];
+
   /* ================= "aku lagi kosong" ================= */
   var lastOpt = null, skipped = [];
   function openFree() {
     buzz(18);
     var fi = freeInfo(), o = lastOpt || { time: 25, energy: 'segar', tools: ['laptop', 'hp'] };
-    var preset = [15, 25, 45, 60, 90], tm = o.time;
-    if (!fi.busy) { tm = fi.mins < 15 ? 15 : (preset.filter(function (x) { return x <= fi.mins; }).pop() || 15); }
+    var preset = [15, 25, 45, 60, 90, 120, 180], tm = o.custom ? 'custom' : o.time;
+    if (!fi.busy && !o.custom) { tm = fi.mins < 15 ? 15 : (preset.filter(function (x) { return x <= fi.mins; }).pop() || 15); }
+    // bawaan rentang: dari sekarang sampai acara berikutnya (atau +2 jam)
+    $('pkFrom').value = hhmmAt(Date.now()); $('pkTo').value = fi.next ? hm(fi.next.start).replace('.', ':') : hhmmAt(Date.now() + 120 * 60000);
     $('pkFree').innerHTML = I.cal + '<span>' + (fi.busy ? L('Menurut kalender kamu sedang <b>', 'Your calendar says you are in <b>') + esc(fi.cur.judul) + L('</b> sampai ', '</b> until ') + hm(fi.cur.end) + '.' : fi.next ? L('Kamu luang <b>', 'You are free for <b>') + fmtMin(fi.mins) + L('</b> sampai <b>', '</b> until <b>') + esc(fi.next.judul) + '</b> (' + hm(fi.next.start) + ').' : L('Tidak ada jadwal lagi hari ini. Luang <b>', 'Nothing else scheduled today. Free for <b>') + fmtMin(fi.mins) + L('</b> sampai jam 22.00.', '</b> until 22.00.')) + '</span>';
-    chips('pkTime', [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam']], tm);
+    chips('pkTime', [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam'], [120, '2 jam'], [180, '3 jam'], CUSTOM_CHIP], tm); rangeToggle('pk', 'pkTime');
     chips('pkEnergy', [['segar', '⚡ Segar'], ['capek', '😮‍💨 Capek']], o.energy);
     chips('pkTools', TOOLS.slice(0, 3), o.tools, true);
     $('pickAsk').classList.remove('hidden'); $('pickResult').classList.add('hidden');
     skipped = []; sheet('shPick');
   }
-  $('btnDoPick').onclick = function () { lastOpt = { time: num(chipVal('pkTime'), 25), energy: chipVal('pkEnergy') || 'segar', tools: chipVal('pkTools', true) }; showPick(); };
+  $('pkTime').addEventListener('click', function (e) { if (e.target.closest('.chip')) rangeToggle('pk', 'pkTime'); });
+  $('btnDoPick').onclick = function () {
+    var custom = chipVal('pkTime') === 'custom', t = custom ? rangeOut('pk') : num(chipVal('pkTime'), 25);
+    if (custom && !t) { toast(L('Isi jam mulai dan jam selesai', 'Fill in the start and end time')); return; }
+    lastOpt = { time: t, custom: custom, energy: chipVal('pkEnergy') || 'segar', tools: chipVal('pkTools', true) }; showPick();
+  };
   function showPick() {
     var r = pick(lastOpt, skipped), box = $('pickResult');
     $('pickAsk').classList.add('hidden'); box.classList.remove('hidden');
@@ -1971,7 +2039,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
      mode 'start' = buat/ambil tugas lalu timer jalan; mode 'log' = catat yang sudah dikerjakan
      (tugas + baris Log, jadi tetap masuk heatmap, laporan, dan target bulanan). */
   var doCtx = { taskId: '', itemId: '', pid: '' };
-  var DO_DURS = [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam'], [120, '2 jam']];
+  var DO_DURS = [[15, '15 mnt'], [25, '25 mnt'], [45, '45 mnt'], [60, '1 jam'], [90, '1,5 jam'], [120, '2 jam'], [180, '3 jam'], CUSTOM_CHIP];
   function withPre(pre, s) { return pre && s.toLowerCase().indexOf(pre.trim().toLowerCase()) === 0 ? s : pre + s; }
   function roomOfPid(pid) { return ROOM_ORDER.filter(function (r) { var p = roomProj(r); return ROOMS[r].pid.indexOf(pid) >= 0 || (p && p.id === pid); })[0] || ''; }
   function nextStage(it) {
@@ -1987,7 +2055,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     doCtx = { taskId: '', itemId: '', pid: pid };
     chips('doMode', [['start', '▶ Mulai sekarang'], ['log', '✓ Sudah kukerjakan']], mode || 'start');
     chips('doProj', ps.map(function (p) { return [p.id, '<span class="dot" style="background:' + esc(p.warna) + '"></span>' + esc(p.nama)]; }), pid);
-    chips('doDur', DO_DURS, 25);
+    chips('doDur', DO_DURS, 25); $('doRange').classList.add('hidden'); $('doRangeOut').textContent = '';
     chips('doStat', [['done', 'Selesai'], ['lanjut', 'Masih lanjut nanti']], 'done');
     $('doTitle').value = ''; $('doDate').value = today();
     doRefresh(); sheet('shDo');
@@ -1997,6 +2065,10 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if (pid !== doCtx.pid) { doCtx.taskId = ''; doCtx.itemId = ''; doCtx.pid = pid; }
     $('doLogBox').classList.toggle('hidden', mode !== 'log');
     $('doDurLbl').textContent = mode === 'log' ? 'Berapa lama tadi?' : 'Mau berapa lama?';
+    // rentang: mode catat = dari–sampai (bawaan 1 jam terakhir); mode mulai = mulai sekarang, sampai jam berapa
+    $('doFromL').classList.toggle('hidden', mode !== 'log'); $('doDash').classList.toggle('hidden', mode !== 'log');
+    if (mode !== doCtx.rmode) { doCtx.rmode = mode; $('doFrom').value = hhmmAt(Date.now() - (mode === 'log' ? 60 : 0) * 60000); $('doTo').value = hhmmAt(Date.now() + (mode === 'log' ? 0 : 90) * 60000); }
+    if (chipVal('doDur') === 'custom') { if (mode !== 'log') $('doFrom').value = hhmmAt(Date.now()); rangeOut('do'); }
     $('btnDo').innerHTML = mode === 'log' ? '✓ Simpan catatan' : I.play + 'Mulai timer';
     var r = roomOfPid(pid), sug = [];
     openTasks().filter(function (t) { return t.proyekId === pid; }).sort(function (a, b) { return score(b).s - score(a).s; }).slice(0, 4)
@@ -2016,6 +2088,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   bindChips('doAdv', true);
   $('doMode').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
   $('doProj').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
+  $('doDur').addEventListener('click', function (e) { if (e.target.closest('.chip') && rangeToggle('do', 'doDur') && chipVal('doMode') !== 'log') { $('doFrom').value = hhmmAt(Date.now()); rangeOut('do'); } });
   $('doSug').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dosug]'); if (!b) return; buzz();
     var k = b.dataset.dosug.slice(0, 1), id = b.dataset.dosug.slice(2);
@@ -2035,7 +2108,8 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if (!t || t.judul !== $('doTitle').value) { doCtx.taskId = ''; doRefresh(); }
   });
   $('btnDo').onclick = function () {
-    var mode = chipVal('doMode') || 'start', pid = chipVal('doProj'), title = $('doTitle').value.trim(), mins = num(chipVal('doDur'), 25);
+    var mode = chipVal('doMode') || 'start', pid = chipVal('doProj'), title = $('doTitle').value.trim(), custom = chipVal('doDur') === 'custom', mins = custom ? rangeOut('do') : num(chipVal('doDur'), 25);
+    if (custom && !mins) { toast(L('Isi jam mulai dan jam selesai', 'Fill in the start and end time')); return; }
     if (!pid) { toast('Pilih ruang / proyeknya dulu'); return; }
     if (!title) { toast('Tulis dulu kegiatannya'); $('doTitle').focus(); return; }
     var t = doCtx.taskId ? state.Tugas.find(function (x) { return x.id === doCtx.taskId; }) : null;
@@ -2047,7 +2121,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if (done) { nt.status = 'done'; nt.selesaiPada = ds; }
     upsert('Tugas', nt); if (done) dlTask(nt);
     var logId = uid('l');
-    upsert('Log', { id: logId, tugasId: nt.id, proyekId: nt.proyekId, tanggal: ds, menit: String(mins), waktu: ds === today() ? pad(n.getHours()) + ':' + pad(n.getMinutes()) : '' });
+    upsert('Log', { id: logId, tugasId: nt.id, proyekId: nt.proyekId, tanggal: ds, menit: String(mins), waktu: custom ? $('doTo').value : ds === today() ? pad(n.getHours()) + ':' + pad(n.getMinutes()) : '' });
     if (it && chipVal('doAdv', true).length) advanceItem(it.id, true);
     sheet(null); render(false); buzz(25);
     if (done) { confetti(); ding(true); }
@@ -2159,13 +2233,13 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     $('tkMultiHint').classList.toggle('hidden', !!t);
     $('tkTitle').value = t ? t.judul : '';
     chips('tkProj', ps.map(function (p) { return [p.id, '<span class="dot" style="background:' + esc(p.warna) + '"></span>' + esc(p.nama)]; }), defP);
-    chips('tkDur', DURS.map(function (d) { return [d, d + L(' mnt', ' min')]; }), t ? t.durasi : (preset && preset.durasi) || 25);
+    chips('tkDur', DURS.map(function (d) { return [d, fmtMin(d)]; }), t ? t.durasi : (preset && preset.durasi) || 25);
     chips('tkEnergy', [['ringan', 'Ringan'], ['berat', 'Berat (butuh mikir)']], t ? t.energi : (preset && preset.energi) || 'berat');
     chips('tkTool', TOOLS, t ? t.alat : (preset && preset.alat) || 'laptop');
     $('tkDeadline').value = t ? t.deadline : '';
     $('tkIngatWrap').innerHTML = ingatChips('tkIngat', t ? (t.ingat || '') : '1,0', false); tkIngatShow();
     var jd = t && t.jadwal ? t.jadwal : (preset && preset.jadwal) || '';
-    $('tkDate').value = jd.slice(0, 10); $('tkTime').value = jd.slice(11, 16);
+    $('tkDate').value = jd.slice(0, 10); $('tkTime').value = jd.slice(11, 16); $('tkEnd').value = jd ? addHHMM(jd.slice(11, 16), num(t ? t.durasi : (preset && preset.durasi) || 25, 25)) : ''; tkRangeSync(false);
     $('tkCalNote').textContent = cfg.mode === 'remote' ? 'Kalau diisi, tugas masuk ke kalender "Fokus" di Google Calendar-mu.' : 'Mode coba: jadwal hanya tampil di aplikasi ini.';
     $('tkNote').value = t ? t.catatan : '';
     $('btnDelTask').classList.toggle('hidden', !t);
@@ -2173,6 +2247,17 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     sheet('shTask');
     if (!t && innerWidth >= 1000) setTimeout(function () { $('tkTitle').focus(); }, 300);
   }
+  /* jam mulai–selesai di editor tugas: durasi mengikuti rentang (boleh lebih dari 4 jam), chip durasi menggeser jam selesai */
+  function tkRangeMins() { return $('tkTime').value && $('tkEnd').value ? rangeMins($('tkTime').value, $('tkEnd').value) : 0; }
+  function tkRangeSync(fromChip) {
+    if (fromChip && $('tkTime').value) $('tkEnd').value = addHHMM($('tkTime').value, num(chipVal('tkDur'), 25));
+    var m = tkRangeMins();
+    $('tkRangeOut').textContent = m ? '= ' + fmtMin(m) : '';
+    if (m && !fromChip) $('tkDur').querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', +c.dataset.val === m); });
+  }
+  $('tkTime').addEventListener('input', function () { if ($('tkTime').value && !$('tkEnd').value) $('tkEnd').value = addHHMM($('tkTime').value, num(chipVal('tkDur'), 25)); tkRangeSync(false); });
+  $('tkEnd').addEventListener('input', function () { tkRangeSync(false); });
+  $('tkDur').addEventListener('click', function (e) { if (e.target.closest('.chip')) tkRangeSync(true); });
   function tkIngatShow() { $('tkIngatBox').classList.toggle('hidden', !$('tkDeadline').value); }
   $('tkDeadline').addEventListener('input', tkIngatShow);
   $('tkDeadline').addEventListener('change', tkIngatShow);
@@ -2184,7 +2269,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     var dt = $('tkDate').value, tm = $('tkTime').value;
     if (dt && !tm) { toast('Isi juga jam mulainya'); return; }
     var jadwal = dt && tm ? dt + 'T' + tm : '';
-    var f = { proyekId: pid, durasi: String(chipVal('tkDur') || 25), energi: chipVal('tkEnergy') || 'berat', alat: chipVal('tkTool') || 'bebas', deadline: $('tkDeadline').value, catatan: $('tkNote').value.trim() };
+    var f = { proyekId: pid, durasi: String(tkRangeMins() || chipVal('tkDur') || 25), energi: chipVal('tkEnergy') || 'berat', alat: chipVal('tkTool') || 'bebas', deadline: $('tkDeadline').value, catatan: $('tkNote').value.trim() };
     f.ingat = f.deadline ? ingatVal($('tkIngat'), false) : '';
     var saved = [];
     if (editingTask) { var nt = Object.assign({}, editingTask, f, { judul: lines.join(' ') }); saved.push({ row: nt, old: editingTask.jadwal || '' }); }
@@ -2288,7 +2373,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     // timer & pemilih
     'Oke, ada waktu berapa lama?': 'Okay, how much time do you have?', 'Kondisimu sekarang': 'How do you feel?', 'Ada apa di dekatmu?': 'What do you have with you?', 'Pilihkan untukku': 'Pick for me',
     '⚡ Segar': '⚡ Fresh', '😮‍💨 Capek': '😮‍💨 Tired', '💻 Laptop': '💻 Laptop', '✒️ Alat khot': '✒️ Khat tools', '📷 Kamera': '📷 Camera', '📱 Cuma HP': '📱 Phone only', '✋ Tidak butuh apa-apa': '✋ Nothing needed',
-    '1 jam': '1 hour', '1,5 jam': '1.5 hours', '2 jam': '2 hours', 'Kerjakan ini sekarang': 'Do this now', 'Lewati (sekali saja)': 'Skip (once only)', 'Tidak ada tugas yang cocok': 'No matching task', 'Tambah tugas': 'Add task', 'Ubah pilihan': 'Change options',
+    '1 jam': '1 hour', '1,5 jam': '1.5 hours', '2 jam': '2 hours', '3 jam': '3 hours', 'Kerjakan ini sekarang': 'Do this now', 'Lewati (sekali saja)': 'Skip (once only)', 'Tidak ada tugas yang cocok': 'No matching task', 'Tambah tugas': 'Add task', 'Ubah pilihan': 'Change options',
     'Sudah melewati sekali. Mulai saja, 5 menit pertama yang paling berat 💪': 'Already skipped once. Just start — the first 5 minutes are the hardest 💪',
     'Proyek utama': 'Main project', 'Dijadwalkan hari ini': 'Scheduled today', 'Pas saat segar': 'Good while fresh', 'Lewat deadline': 'Past deadline',
     'Jeda': 'Pause', 'Berhenti': 'Stop', '✓ Selesai': '✓ Done', 'Selesai': 'Done', '+10 menit': '+10 min', 'Belum, simpan progres': 'Not yet, save progress', 'Waktu habis! Tugasnya sudah selesai?': "Time's up! Is the task done?",
@@ -2299,7 +2384,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     'Mau berapa lama?': 'For how long?', 'Berapa lama tadi?': 'How long did it take?', 'Tanggal': 'Date', 'Statusnya?': 'Status?', 'Masih lanjut nanti': 'Will continue later', 'Mulai timer': 'Start timer', '✓ Simpan catatan': '✓ Save log', '✓ Catat': '✓ Log',
     // tugas
     'Ubah tugas': 'Edit task', '(satu baris = satu tugas)': '(one line = one task)', 'Proyek': 'Project', 'Perkiraan waktu': 'Estimated time', 'Berat atau ringan?': 'Heavy or light?', 'Ringan': 'Light', 'Berat': 'Heavy', 'Berat (butuh mikir)': 'Heavy (needs thinking)', 'Butuh apa?': 'What do you need?',
-    'Deadline (opsional)': 'Deadline (optional)', 'Ingatkan aku': 'Remind me', 'Ingatkan aku (kalau ada deadline)': 'Remind me (if there is a deadline)', 'Hari H': 'Due day', 'H-7': 'D-7', 'H-3': 'D-3', 'H-1': 'D-1', 'Jadwalkan ke kalender (opsional)': 'Schedule on calendar (optional)', 'Catatan (opsional)': 'Notes (optional)',
+    'Deadline (opsional)': 'Deadline (optional)', 'Ingatkan aku': 'Remind me', 'Ingatkan aku (kalau ada deadline)': 'Remind me (if there is a deadline)', 'Hari H': 'Due day', 'Dari jam': 'From', 'Sampai jam': 'Until', 'Jam mulai': 'Start time', 'Jam selesai': 'End time', 'H-7': 'D-7', 'H-3': 'D-3', 'H-1': 'D-1', 'Jadwalkan ke kalender (opsional)': 'Schedule on calendar (optional)', 'Catatan (opsional)': 'Notes (optional)',
     'Mulai sekarang': 'Start now', 'Hapus tugas': 'Delete task', 'Kalau diisi, tugas masuk ke kalender "Fokus" di Google Calendar-mu.': 'If filled in, the task goes to the "Fokus" calendar in your Google Calendar.', 'Mode coba: jadwal hanya tampil di aplikasi ini.': 'Trial mode: the schedule only shows in this app.',
     'Pengingat butuh sambungan Google (⚙︎ Pengaturan → Sambungkan).': 'Reminders need a Google connection (⚙︎ Settings → Connect).', '📅 Masuk Google Calendar (notifikasi HP jam 07.00) + ✉️ email pagi.': '📅 Goes to Google Calendar (phone notification at 07:00) + ✉️ morning email.',
     'Jadwalkan tugas': 'Schedule a task', '+ Tugas baru di jam ini': '+ New task at this time', 'Semua tugas sudah terjadwal. Buat tugas baru di jam ini.': 'All tasks are scheduled. Create a new task at this time.',
@@ -2514,6 +2599,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if ((x = e.target.closest('[data-roomadd]'))) { var rp = roomProj(x.dataset.roomadd); openTask(null, { proyekId: rp && rp.id }); return; }
     if ((x = e.target.closest('[data-advance]'))) { advanceItem(x.dataset.advance); return; }
     if ((x = e.target.closest('[data-plan]'))) { planBack(x.dataset.plan); return; }
+    if ((x = e.target.closest('[data-resume]'))) { var rt = state.Tugas.find(function (q) { return q.id === x.dataset.resume; }); if (rt) { var rd = num(rt.menitFokus, 0), rdur = Math.max(num(rt.durasi, 25), rd + 5); startFocus(rt, Math.max(5, rdur - rd)); } return; }
     if ((x = e.target.closest('[data-menu]'))) { var mn = x.dataset.menu; sheet(null); setTimeout(function () { if (mn === 'task') openTask(null); else openDo(mn); }, 140); return; }
     if ((x = e.target.closest('[data-doroom]'))) { var dp = roomProj(x.dataset.doroom); openDo('start', dp && dp.id); return; }
     if ((x = e.target.closest('[data-settarget]'))) { var tr0 = x.dataset.settarget; if (tr0 === 'tesis' && x.classList.contains('ringbtn')) return; /* cincin Tesis = progres bab */ var ex = state.Item.find(function (q) { return q.id === 'target-' + tr0; }); openItem(ex ? ex.id : null, 'target', tr0); return; }
@@ -2529,7 +2615,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if ((x = e.target.closest('[data-slot]'))) { openSlot(x.dataset.slot); return; }
     if ((x = e.target.closest('[data-act]'))) {
       var a = x.dataset.act;
-      if (a === 'settings') openSettings(); else if (a === 'free') openFree(); else if (a === 'do') openDo('start'); else if (a === 'add') openTask(null); else if (a === 'addlight') openTask(null, { energi: 'ringan', durasi: 15, alat: 'hp' }); else if (a === 'addproj') openProj(null);
+      if (a === 'settings') openSettings(); else if (a === 'free') openFree(); else if (a === 'do') openDo('start'); else if (a === 'daygoal') { var gi = DAY_GOALS.indexOf(dayGoal()), ng = DAY_GOALS[(gi + 1) % DAY_GOALS.length]; ls('fk_daygoal', String(ng)); buzz(); toast(L('Target fokus harian: ', 'Daily focus target: ') + fmtMin(ng)); render(false); } else if (a === 'add') openTask(null); else if (a === 'addlight') openTask(null, { energi: 'ringan', durasi: 15, alat: 'hp' }); else if (a === 'addproj') openProj(null);
       else if (a === 'toggledone') { showDone = !showDone; render(false); } else if (a === 'sync') load().then(function () { toast('Jadwal dimuat ulang'); });
     }
   });

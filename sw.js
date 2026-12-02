@@ -3,7 +3,7 @@
 // - Halaman (index.html): ambil dari internet dulu (lewati cache browser 10 menit
 //   milik GitHub Pages); kalau sinyal jelek/terputus, pakai salinan tersimpan.
 // - File lain (ikon, manifest): pakai salinan tersimpan, perbarui di belakang layar.
-const CACHE = 'fokus-v15';
+const CACHE = 'fokus-v16';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const NET_TIMEOUT = 4000;
 
