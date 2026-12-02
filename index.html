@@ -21,7 +21,7 @@
 :root{
   --bg:#efece6;--card:#f9f7f3;--card2:#ffffff;--ink:#1d1b19;--sub:#7b766f;--line:#e2ddd4;--dark:#232120;--dark-ink:#f6f3ee;
   --plum:#8a4f5c;--coral:#e0603f;--lav:#8f96dc;--sage:#9cc27c;--teal:#2f8f9d;--mustard:#d9b04a;--navy:#3c3a6e;--rose:#e46f6f;--orange:#e9a15b;
-  --r:22px;--ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.32,.72,0,1);
+  --r:22px;--ease:cubic-bezier(.22,.9,.24,1);--spring:cubic-bezier(.32,.72,0,1);--bounce:cubic-bezier(.34,1.56,.64,1);
   --shadow:0 1px 1px rgba(29,27,25,.03),0 8px 24px rgba(29,27,25,.06);
   --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 }
@@ -297,11 +297,38 @@ textarea.inp{min-height:90px;resize:vertical}
 .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 10px}
 .row2{display:flex;gap:10px}.row2>*{flex:1}
-.trange{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
-.trange label{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--sub)}
-.trange>span{padding-bottom:15px;color:var(--sub);font-weight:700}
-.trout{font-size:13px;font-weight:700;color:var(--teal);margin:6px 2px 0;min-height:0}
+/* kolom tanggal & jam: Safari iPhone memberi lebar minimum bawaan sehingga kolom melebar keluar layar → paksa ikut lebar wadah */
+input[type=date].inp,input[type=time].inp{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;height:50px;line-height:22px;text-align:left;font-variant-numeric:tabular-nums}
+.inp::-webkit-date-and-time-value{text-align:left;margin:0;min-height:22px}
+.inp::-webkit-datetime-edit{padding:0}
+input[type=date].inp::-webkit-calendar-picker-indicator,input[type=time].inp::-webkit-calendar-picker-indicator{opacity:.5;cursor:pointer}
+html.dark input[type=date].inp::-webkit-calendar-picker-indicator,html.dark input[type=time].inp::-webkit-calendar-picker-indicator{filter:invert(1)}
+.sheet{overflow-x:hidden}
+.sheet .row2>*{min-width:0}
+/* rentang jam "dari – sampai": dua kolom sama lebar, tanda – tepat di tengah kolom */
+.trange{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:end;column-gap:6px;margin-top:12px}
+.trange.hidden{display:none}
+.trange label{min-width:0;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--sub);margin:0}
+.trange label.hidden{display:none}
+.trange>span{height:50px;display:grid;place-items:center;color:var(--sub);font-weight:700}
+.trange>span.hidden{display:none}
+.trange.single{grid-template-columns:minmax(0,1fr)}
+.trout{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);padding:5px 11px;border-radius:99px;margin:10px 0 0}
 .trout:empty{display:none}
+/* saat "⏱ Atur jam" aktif, pilihan durasi lain disembunyikan; ketuk chip itu lagi untuk kembali */
+.chips.solo .chip:not(.on){display:none}
+.chips.solo .chip.on::after{content:"✕";font-size:11px;opacity:.6;margin-left:2px}
+/* efek memantul saat ditekan */
+.chip{transition:background .25s var(--ease),color .25s,border-color .25s,transform .45s var(--bounce)}
+.chip:active{transform:scale(.9);transition-duration:.12s}
+.inp{transition:border-color .2s,transform .45s var(--bounce),box-shadow .25s}
+input[type=date].inp:active,input[type=time].inp:active{transform:scale(.96);transition-duration:.12s}
+input[type=date].inp:focus,input[type=time].inp:focus{animation:bouncein .5s var(--bounce);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 18%,transparent);border-color:var(--teal)}
+@keyframes bouncein{0%{transform:scale(.95)}60%{transform:scale(1.025)}100%{transform:none}}
+.trange:not(.hidden){animation:rangein .55s var(--bounce)}
+@keyframes rangein{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+.chips.solo .chip.on{animation:bouncein .5s var(--bounce)}
+.trout:not(:empty){animation:bouncein .45s var(--bounce)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 16px;border-radius:18px;background:var(--bg);border:1.5px solid var(--line);font-weight:700;width:100%;margin-top:10px}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.danger{background:transparent;border-color:transparent;color:var(--rose)}
@@ -922,7 +949,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   <button class="btn press" id="btnExport">Simpan cadangan (JSON)</button>
   <button class="btn press" id="btnToRemote">Sambungkan ke Google Sheets &amp; Kalender</button>
   <button class="btn danger" id="btnLogout">Keluar dan hapus data di perangkat ini</button>
-  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v16</p>
+  <p class="muted" style="font-size:12.5px;text-align:center">Abidly&#39;s Productivity · v17</p>
 </div>
 
 <!-- Layar fokus -->
@@ -1986,8 +2013,17 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   function rangeToggle(p, chipsId) {
     var on = chipVal(chipsId) === 'custom';
     $(p + 'Range').classList.toggle('hidden', !on);
+    $(chipsId).classList.toggle('solo', on); // pilihan durasi lain disembunyikan selama rentang jam dipakai
     if (on) rangeOut(p); else $(p + 'RangeOut').textContent = '';
     return on;
+  }
+  /* klik chip durasi: chip "⏱ Atur jam" yang sudah aktif diketuk lagi → kembali ke pilihan durasi biasa */
+  function rangeChipClick(e, p, chipsId) {
+    var c = e.target.closest('.chip'); if (!c) return false;
+    if (c.dataset.val === 'custom' && $(chipsId).classList.contains('solo')) {
+      $(chipsId).querySelectorAll('.chip').forEach(function (x) { x.classList.toggle('on', x.dataset.val === '25'); });
+    }
+    return rangeToggle(p, chipsId);
   }
   ['pk', 'do'].forEach(function (p) { ['From', 'To'].forEach(function (k) { $(p + k).addEventListener('input', function () { rangeOut(p); }); }); });
   var CUSTOM_CHIP = ['custom', L('⏱ Atur jam', '⏱ Set times')];
@@ -2008,7 +2044,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     $('pickAsk').classList.remove('hidden'); $('pickResult').classList.add('hidden');
     skipped = []; sheet('shPick');
   }
-  $('pkTime').addEventListener('click', function (e) { if (e.target.closest('.chip')) rangeToggle('pk', 'pkTime'); });
+  $('pkTime').addEventListener('click', function (e) { rangeChipClick(e, 'pk', 'pkTime'); });
   $('btnDoPick').onclick = function () {
     var custom = chipVal('pkTime') === 'custom', t = custom ? rangeOut('pk') : num(chipVal('pkTime'), 25);
     if (custom && !t) { toast(L('Isi jam mulai dan jam selesai', 'Fill in the start and end time')); return; }
@@ -2055,7 +2091,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     doCtx = { taskId: '', itemId: '', pid: pid };
     chips('doMode', [['start', '▶ Mulai sekarang'], ['log', '✓ Sudah kukerjakan']], mode || 'start');
     chips('doProj', ps.map(function (p) { return [p.id, '<span class="dot" style="background:' + esc(p.warna) + '"></span>' + esc(p.nama)]; }), pid);
-    chips('doDur', DO_DURS, 25); $('doRange').classList.add('hidden'); $('doRangeOut').textContent = '';
+    chips('doDur', DO_DURS, 25); rangeToggle('do', 'doDur');
     chips('doStat', [['done', 'Selesai'], ['lanjut', 'Masih lanjut nanti']], 'done');
     $('doTitle').value = ''; $('doDate').value = today();
     doRefresh(); sheet('shDo');
@@ -2066,7 +2102,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     $('doLogBox').classList.toggle('hidden', mode !== 'log');
     $('doDurLbl').textContent = mode === 'log' ? 'Berapa lama tadi?' : 'Mau berapa lama?';
     // rentang: mode catat = dari–sampai (bawaan 1 jam terakhir); mode mulai = mulai sekarang, sampai jam berapa
-    $('doFromL').classList.toggle('hidden', mode !== 'log'); $('doDash').classList.toggle('hidden', mode !== 'log');
+    $('doFromL').classList.toggle('hidden', mode !== 'log'); $('doDash').classList.toggle('hidden', mode !== 'log'); $('doRange').classList.toggle('single', mode !== 'log');
     if (mode !== doCtx.rmode) { doCtx.rmode = mode; $('doFrom').value = hhmmAt(Date.now() - (mode === 'log' ? 60 : 0) * 60000); $('doTo').value = hhmmAt(Date.now() + (mode === 'log' ? 0 : 90) * 60000); }
     if (chipVal('doDur') === 'custom') { if (mode !== 'log') $('doFrom').value = hhmmAt(Date.now()); rangeOut('do'); }
     $('btnDo').innerHTML = mode === 'log' ? '✓ Simpan catatan' : I.play + 'Mulai timer';
@@ -2088,7 +2124,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
   bindChips('doAdv', true);
   $('doMode').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
   $('doProj').addEventListener('click', function (e) { if (e.target.closest('.chip')) doRefresh(); });
-  $('doDur').addEventListener('click', function (e) { if (e.target.closest('.chip') && rangeToggle('do', 'doDur') && chipVal('doMode') !== 'log') { $('doFrom').value = hhmmAt(Date.now()); rangeOut('do'); } });
+  $('doDur').addEventListener('click', function (e) { if (rangeChipClick(e, 'do', 'doDur') && chipVal('doMode') !== 'log') { $('doFrom').value = hhmmAt(Date.now()); rangeOut('do'); } });
   $('doSug').addEventListener('click', function (e) {
     var b = e.target.closest('[data-dosug]'); if (!b) return; buzz();
     var k = b.dataset.dosug.slice(0, 1), id = b.dataset.dosug.slice(2);
@@ -2253,6 +2289,7 @@ html.dark .hero::before{background:linear-gradient(100deg,transparent,rgba(255,2
     if (fromChip && $('tkTime').value) $('tkEnd').value = addHHMM($('tkTime').value, num(chipVal('tkDur'), 25));
     var m = tkRangeMins();
     $('tkRangeOut').textContent = m ? '= ' + fmtMin(m) : '';
+    $('tkDur').classList.toggle('hidden', !!m); $('tkDur').previousElementSibling.classList.toggle('hidden', !!m); // durasi mengikuti jam mulai–selesai
     if (m && !fromChip) $('tkDur').querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', +c.dataset.val === m); });
   }
   $('tkTime').addEventListener('input', function () { if ($('tkTime').value && !$('tkEnd').value) $('tkEnd').value = addHHMM($('tkTime').value, num(chipVal('tkDur'), 25)); tkRangeSync(false); });
